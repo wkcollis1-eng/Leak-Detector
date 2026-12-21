@@ -15,6 +15,105 @@
 		(comment 4 "Tags [S] [D] [I] [M]")
 	)
 	(lib_symbols
+		(symbol "Mechanical:MountingHole"
+			(pin_names
+				(offset 1.016)
+			)
+			(exclude_from_sim no)
+			(in_bom no)
+			(on_board yes)
+			(in_pos_files yes)
+			(duplicate_pin_numbers_are_jumpers no)
+			(property "Reference" "H"
+				(at 0 5.08 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Value" "MountingHole"
+				(at 0 3.175 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Footprint" ""
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Datasheet" ""
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Description" "Mounting Hole without connection"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "ki_keywords" "mounting hole"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "ki_fp_filters" "MountingHole*"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(symbol "MountingHole_0_1"
+				(circle
+					(center 0 0)
+					(radius 1.27)
+					(stroke
+						(width 1.27)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+			)
+			(embedded_fonts no)
+		)
 		(symbol "Connector:Screw_Terminal_01x02"
 			(pin_names
 				(offset 1.016)
@@ -1426,7 +1525,7 @@
 		)
 		(uuid "b88620de-0229-4238-aacd-4b86770b7152")
 	)
-	(text "ON THE PCB, NOT IN THIS SCHEMATIC (owner, 2026-12-21):\n- one M3 NPTH under U1 (REF** on the PCB): nylon M3 screw + nylon standoff,\n  height TBD. Screw the board down before fitting the XIAO.\n- LED1 sits in a 1x02 2.54 mm female socket soldered to the board; the LED\n  overlaps only that socket.\n- J1 = GCT TBC05-02-1-G-G (2.54 mm) on the TE 282834-2 footprint.\nE1, E2 and R5 are at the probe (Exclude from board): the PCB carries J1 only."
+	(text "PCB NOTES (owner, 2026-12-21):\n- H1 = the M3 NPTH under U1: nylon M3 screw + nylon standoff,\n  height TBD. Screw the board down before fitting the XIAO.\n- LED1 sits in a 1x02 2.54 mm female socket soldered to the board; the LED\n  overlaps only that socket.\n- J1 = GCT TBC05-02-1-G-G (2.54 mm) on the TE 282834-2 footprint.\nE1, E2 and R5 are at the probe (Exclude from board): the PCB carries J1 only."
 		(exclude_from_sim no)
 		(at 41.91 160.02 0)
 		(effects
@@ -3442,6 +3541,96 @@
 			(project "leak_detector"
 				(path "/e45d507e-89de-4df8-84e1-c0d9312b8db6"
 					(reference "U1")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "Mechanical:MountingHole")
+		(at 63.5 96.52 0)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom no)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(uuid "286661b8-e40e-495a-bb2d-1a5ab95d5421")
+		(property "Reference" "H1"
+			(at 66.04 95.25 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Value" "M3 NPTH"
+			(at 66.04 97.78999999999999 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Footprint" "WKC:MountingHole_3.5mm__M3_Screw"
+			(at 63.5 96.52 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Datasheet" ""
+			(at 63.5 96.52 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Description" "Mounting Hole without connection"
+			(at 63.5 96.52 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Hardware" "nylon M3 screw + nylon standoff, height TBD (owner, 2026-12-21)"
+			(at 63.5 96.52 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(instances
+			(project "leak_detector"
+				(path "/e45d507e-89de-4df8-84e1-c0d9312b8db6"
+					(reference "H1")
 					(unit 1)
 				)
 			)

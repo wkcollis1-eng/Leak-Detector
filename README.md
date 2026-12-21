@@ -28,7 +28,7 @@ reads a two-pin probe on the floor through ~4 ft of 2-wire 24 AWG cable.
 - **Size:** 18.02 × 23.14 mm, 2 layers, GND poured on both [M: Edge.Cuts, KiCad 10.0.8].
 - **On the board:** U1 (socketed XIAO), R1–R4, C1, J1, and LED1's socket. **Not on it:** E1, E2 and R5. They sit at the probe, so in the schematic they are marked "Exclude from board". The cable joins J1 to them, not a trace.
 - **J1 = GCT TBC05-02-1-G-G** (2.54 mm, to buy) on KiCad's `TerminalBlock_TE_282834-2` footprint. Pin 1 = PROBE_B (sense side, via R2), pin 2 = PROBE_A (drive side, via R1). The two bolts are interchangeable, so the order only matters for the label.
-- **Mounting:** one 3.5 mm NPTH under U1's centre (`WKC:MountingHole_3.5mm__M3_Screw`). It takes a **nylon M3 screw and a nylon standoff**; the standoff height is TBD (owner). The board has to be screwed down before the XIAO is plugged in, because the XIAO covers the hole.
+- **Mounting:** H1, one 3.5 mm NPTH under U1's centre (`WKC:MountingHole_3.5mm__M3_Screw`), in the schematic since 2026-12-21. It takes a **nylon M3 screw and a nylon standoff**; the standoff height is TBD (owner). The board has to be screwed down before the XIAO is plugged in, because the XIAO covers the hole.
 - **LED1:** plugs into a 1×02 2.54 mm female socket soldered to the board. The LED overlaps only that socket (owner). Its 3D model reaching past the board edge is not a problem.
 - **The XIAO C3 has no onboard antenna:** it uses the external FPC antenna on its U.FL jack. Route that antenna away from the probe cable and the board's GND pour.
 
@@ -60,7 +60,7 @@ reads a two-pin probe on the floor through ~4 ft of 2-wire 24 AWG cable.
 | E1, E2 | M8 bolt | owner's stock, one batch | on hand (owner) |
 | LED1 | green 3 mm | Lite-On LTL-4231N | bought |
 | LED1 socket | 1×02 2.54 mm female | not named | on the PCB, not in the schematic |
-| mounting | M3 screw + standoff | nylon, standoff height TBD | owner, 2026-12-21; on the PCB, not in the schematic |
+| H1 | M3 NPTH | nylon M3 screw + nylon standoff, height TBD | owner, 2026-12-21; screw and standoff not in the BOM (H1 is `in_bom no`) |
 
 History: R4 was 100 Ω in 7094e9d and 1k in 9da1be0 (both for a piezo buzzer, since removed). J2 was a 1×02 2.54 mm header until the M8 bolts replaced it. J1 was a Phoenix 5442756 (3.81 mm) until the PCB went to 2.54 mm (owner, 2026-12-21).
 
@@ -73,7 +73,7 @@ History: R4 was 100 Ω in 7094e9d and 1k in 9da1be0 (both for a piezo buzzer, si
   - swapping J1's pins in the netlist → netcheck reports 2 mismatches, exit 1
   - swapping LED1's anode and cathode in the netlist → netcheck reports 3 mismatches, exit 1
   - deleting one no-connect marker → ERC reports `pin_not_connected` (run before the PCB layout; not re-run)
-- **PCB DRC with schematic parity** (board saved 17:31): the copper and fab checks pass once E1, E2 and R5 are deleted from the board. Until Update PCB from Schematic is run, DRC still lists them as 4 unconnected and 4 extra footprints. That count includes the mounting hole, which has no symbol.
+- **PCB DRC with schematic parity** (board saved 17:42): the copper and fab checks pass once E1, E2 and R5 are deleted from the board. Until Update PCB from Schematic is run, DRC lists them as 4 unconnected and 3 extra footprints, and lists H1 as a missing footprint (the hole was deleted from the board to be re-added from the schematic).
 
 **Not verified:** the PCB is not built or ordered, and there is no firmware. The parts are checked against purchase history only, not a count of what is in the drawer (R3/R5 excepted).
 
