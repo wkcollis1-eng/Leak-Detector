@@ -25,13 +25,28 @@ Thresholds become HA number entities set from measurements on THIS floor: a
 teaspoon of real E080 condensate, a teaspoon of tap water, and a 24 h dry log.
 E080 condensate is near-distilled [I] and may read far lower than tap water.
 
-Probe: the header pin tips touch the concrete (or sit 1-2 mm above) at the
-low side of the pump, where overflow pools first (owner to choose the spot).
+Probe (owner, 2026-12-21): two M8 bolts, heads down through the box floor,
+25 mm c-c, heads touching the concrete; washer + ring terminal + nut inside,
+R5 soldered across the two ring terminals, silicone over each hole. Both
+bolts from one batch: two metals in water make a cell that offsets the ADC.
+Water R ~94 kohm [D: 79.6k * arccosh(25/14); rho 50 kohm-cm and 2 mm film
+are [I]]. 24 AWG is under a 22-16 AWG ring barrel [I]: fold it double or
+solder. At the low side of the pump, where overflow pools first.
+
+STATUS LED (D10 -> R4 47R -> LED1): heartbeat at idle; fast flash on FAULT
+or WET. A steady-on or dark LED means the firmware is not running.
+LTL-4231N: 30 mA DC max, 120 mW; VF 2.1 typ / 2.6 max at 20 mA [S: Lite-On
+BNS-OD-C131/A4 p.2]; brightness rises linearly to 30 mA (Fig.4, p.4).
+R4 alone holds the worst case under 30 mA: (3.3 - 2.05)/47 = 26.6 mA [D;
+VF 2.05 V at ~27 mA is Fig.2 read by eye less 0.15 V spread [I]]. Typical
+~15 mA at the default 20 mA pad drive, ~19 mA with drive_strength 40mA [I:
+pin resistance ~33 / ~16.5 ohm; 16.5 = (3.3-2.64)/40 mA, ESP32-C3
+datasheet v2.5 Table 5-4 p.56 [S]]. LED dissipation <= 59 mW [D].
 
 NOT COVERED: a leak at the Navien's own water fittings or relief valve unless
 that water runs to the pump. The SDR water meter LeakNow alarm covers the
 pressurised side, more slowly.
 
-Pins: D1 GPIO3 ADC1_CH3 sense, D3 GPIO5 drive, D10 GPIO10 piezo. None is a
+Pins: D1 GPIO3 ADC1_CH3 sense, D3 GPIO5 drive, D10 GPIO10 LED. None is a
 strapping pin (C3 straps: GPIO2, GPIO8, GPIO9). At reset GPIO5 is an input,
 so the probe is unpowered until firmware runs.

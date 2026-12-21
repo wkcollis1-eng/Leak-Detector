@@ -32,21 +32,24 @@ reads a two-pin probe on the floor through ~4 ft of 2-wire 24 AWG cable.
   - a 24 h dry log
 - **Sensitivity:** at WET > 2.0 V the probe sees water below about 170 kΩ [D: Rpar = 330/2.0 − 102 = 63k; Rw = 63×100/37].
 - **Why 100k and not 1M:** R5 was 1 MΩ in commit 7094e9d (it would see about 810 kΩ water [D]), but no 1 MΩ is on hand and 100 kΩ is (owner, 2026-12-21). If E080 condensate does not read above 2.0 V in the teaspoon test, fit an RNMF14FTC1M00 and go back to WET > 0.6 V, OPEN < 0.15 V [I].
-- **Local alarm:** a passive piezo (BZ1) on D10 sounds even with Wi-Fi or HA down. BZ1 has never been bought, so it is marked DNP (not fitted) until one is.
+- **Electrodes (owner, 2026-12-21):** two M8 bolts from one batch, heads down through the probe box floor, 25 mm center to center, heads touching the concrete. Inside: washer, ring terminal, nut; R5 soldered across the two ring terminals; silicone over each hole. Estimated water resistance about 94 kΩ [D: 79.6k × arccosh(25/14), on [I] inputs ρ ≈ 50 kΩ·cm and a 2 mm film]. Bolts of two different metals would form a cell and offset the reading.
+- **Status LED (owner, 2026-12-21):** LED1 on D10 through R4. Heartbeat at idle, fast flash on FAULT or WET. A steady or dark LED means the firmware is not running. This replaces the piezo buzzer (BZ1 and its 1k R4 are gone).
+- **R4 = 47 Ω, for the brightest the LED's ratings allow:** the LTL-4231N is rated 30 mA DC and its brightness rises linearly up to that [S: Lite-On BNS-OD-C131/A4 p.2, Fig.4 p.4]. R4 alone keeps the worst case at 26.6 mA [D: (3.3 − 2.05)/47; VF 2.05 V is [I]]. Typical is about 15 mA at the C3's default 20 mA pad drive, or 19 mA with `drive_strength: 40mA` [I: pin resistance].
 
 ## Parts (re-picked 2026-12-21 from the owner's DigiKey purchase history; counts not confirmed except R3/R5)
 
 | ref | value | part | source |
 |---|---|---|---|
 | U1 | XIAO ESP32-C3 | Seeed 113991054 | bought; board choice not confirmed |
-| R1, R2, R4 | 1k | CF14JT1K00 (carbon film, 6.3 mm body) | bought |
+| R1, R2 | 1k | CF14JT1K00 (carbon film, 6.3 mm body) | bought |
 | R3, R5 | 100k | RNMF14FTC100K | on hand (owner) |
+| R4 | 47 Ω | CF14JT47R0 | **not on hand: buy** (availability not checked) |
 | C1 | 10 nF | Vishay K103K10X7RF53L2 | bought |
 | J1 | 2-pos 3.81 mm | Phoenix Contact 5442756 | bought |
-| J2 | 1×02 2.54 mm header | — | no match in history: part still to choose |
-| BZ1 | passive piezo | TDK PS1240P02BT or equivalent | never bought: DNP |
+| E1, E2 | M8 bolt | owner's stock, one batch | on hand (owner) |
+| LED1 | green 3 mm | Lite-On LTL-4231N | bought |
 
-R4 was 100 Ω in 7094e9d. 1k is used because it is on hand: 1k with a ~10–20 nF piezo [I] is 10–20 µs, against a 125 µs half-cycle at 4 kHz, so the buzzer is a little quieter but still works.
+History: R4 was 100 Ω in 7094e9d and 1k in 9da1be0 (both for a piezo buzzer, since removed). J2 was a 1×02 2.54 mm header until the M8 bolts replaced it.
 
 ## Verified (2026-12-21)
 
@@ -54,6 +57,7 @@ R4 was 100 Ω in 7094e9d. 1k is used because it is on hand: 1k with a ~10–20 n
 - **Netcheck:** `tools/netcheck.py` on the exported netlist → 17 nets, 0 mismatches.
 - **Both checks proven able to fire:**
   - renaming one PROBE_B label → netcheck reports 2 mismatches, exit 1
+  - swapping LED1's anode and cathode in the netlist → netcheck reports 3 mismatches, exit 1
   - deleting one no-connect marker → ERC reports `pin_not_connected`
 
 **Not verified:** no PCB and no firmware. The parts are checked against purchase history only, not a count of what is in the drawer (R3/R5 excepted).
@@ -61,8 +65,8 @@ R4 was 100 Ω in 7094e9d. 1k is used because it is on hand: 1k with a ~10–20 n
 ## Open
 
 - **Board:** XIAO ESP32-C3 is the proposed board, not yet confirmed by the owner.
-- **J2 probe pins:** no matching header in the purchase history; part still to choose.
-- **BZ1:** buy a passive piezo, or leave it off.
+- **R4:** 47 Ω is not on hand.
+- **LED1:** the Würth 151031VS04000 green 3 mm is also in the purchase history; if that is the one fitted, R4 must be re-checked against its datasheet.
 - **Probe position:** exactly where the probe sits at the pump is the owner's call (the low side, where overflow pools first).
 - **Not covered:** a leak at the Navien's own water fittings, unless the water runs to the pump.
 

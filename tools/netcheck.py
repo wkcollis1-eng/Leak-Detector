@@ -14,15 +14,15 @@ for blk in re.split(r"\n\t\t\(net\n", t.split("(nets", 1)[1])[1:]:
 
 # Two-pin passives: which pin lands where depends on rotation, so R/C pins compare as R1.x.
 INTENT = {
-    "PROBE_A": ["J1.1", "J2.1", "R1.x", "R5.x"],
-    "PROBE_B": ["J1.2", "J2.2", "R2.x", "R5.x"],
+    "PROBE_A": ["E1.1", "J1.1", "R1.x", "R5.x"],   # E1, E2 = M8 bolt electrodes (2026-12-21)
+    "PROBE_B": ["E2.1", "J1.2", "R2.x", "R5.x"],
     "PROBE_DRIVE": ["R1.x", "U1.GPIO5"],          # XIAO D3 = GPIO5
     "PROBE_SENSE": ["C1.x", "R2.x", "R3.x", "U1.2"],  # XIAO D1 = GPIO3 = ADC1_CH3
-    "BUZZ": ["R4.x", "U1.11"],                    # XIAO D10 = GPIO10
-    "GND": ["BZ1.?", "C1.x", "R3.x", "U1.13"],
+    "LED": ["R4.x", "U1.11"],                     # XIAO D10 = GPIO10 (was BUZZ until 2026-12-21)
+    "GND": ["C1.x", "LED1.1", "R3.x", "U1.13"],     # LED1 pin 1 = cathode: polarity is checked
 }
-UNNAMED = [["BZ1.?", "R4.x"]]                     # R4 -> piezo
-norm = lambda L: sorted(re.sub(r"^((?:R|C)\d+)\.\d", r"\1.x", re.sub(r"^(BZ\d+)\.\d", r"\1.?", s)) for s in L)
+UNNAMED = [["LED1.2", "R4.x"]]                    # R4 -> LED anode
+norm = lambda L: sorted(re.sub(r"^((?:R|C)\d+)\.\d", r"\1.x", s) for s in L)
 bad = 0
 for n, want in INTENT.items():
     got = nets.get(n)
@@ -39,11 +39,6 @@ extra = [k for k, v in nets.items() if k not in INTENT and not k.startswith("unc
 bad += len(extra)
 for k in extra:
     print("BAD unexpected net", k, nets[k])
-# The BZ1 pins must be split one to GND, one to R4 (not both on one net).
-bz = [k for k, v in nets.items() for s in v if s.startswith("BZ1.")]
-if len(set(bz)) != 2:
-    bad += 1
-    print("BAD BZ1 pins not on two distinct nets:", bz)
 nc = sorted(k for k in nets if k.startswith("unconnected"))
 print("no-connect nets:", len(nc))
 print("total nets:", len(nets), "| mismatches:", bad)

@@ -54,9 +54,9 @@ def pins_of(block):
 STOCK = {
     "Device:R": ("Device.kicad_sym", "R"),
     "Device:C": ("Device.kicad_sym", "C"),
-    "Device:Buzzer": ("Device.kicad_sym", "Buzzer"),
+    "Device:LED": ("Device.kicad_sym", "LED"),
     "Connector:Screw_Terminal_01x02": ("Connector.kicad_sym", "Screw_Terminal_01x02"),
-    "Connector:Conn_01x02_Pin": ("Connector.kicad_sym", "Conn_01x02_Pin"),
+    "Mechanical:MountingHole_Pad": ("Mechanical.kicad_sym", "MountingHole_Pad"),
     "power:GND": ("power.kicad_sym", "GND"),
     "power:PWR_FLAG": ("power.kicad_sym", "PWR_FLAG"),
 }
@@ -231,6 +231,8 @@ BOUGHT = "in DigiKey purchase history, count not confirmed"
 # R5 was 1M in 7094e9d; no 1M was ever bought, so R5 = 100k (owner confirmed 100k on hand).
 # R4 was 100R (never bought) -> 1k CF14. J1 was a 3.5 mm block -> Phoenix 5442756 (bought).
 # BZ1 has never been bought: DNP until one is.
+# 2026-12-21 (owner): buzzer BZ1 and its 1k R4 removed; D10 now drives a status LED (heartbeat idle,
+# fast flash on fault or leak). J2 pin header replaced by two M8 bolt electrodes, heads down, 25 mm c-c.
 
 # ================= NODE ENCLOSURE (beside the outlet) =================
 # ---------------- MCU ----------------
@@ -240,7 +242,7 @@ place("leak_detector:XIAO_ESP32C3", "U1", "XIAO ESP32C3", 114.3, 76.2, fp="WKC:X
               "Power": "USB-C on the XIAO, from a wall adapter a few inches away"})
 stub("U1", "GPIO5", -7.62, 0, "PROBE_DRIVE")   # D3 = GPIO5: not a strapping pin, ADC2 unused
 # D1 = GPIO3 = ADC1_CH3 (ADC2 is unreliable on the C3): wired straight from the R2/R3/C1 node below
-stub("U1", "11", 7.62, 0, "BUZZ")              # D10 = GPIO10: not a strapping pin
+stub("U1", "11", 7.62, 0, "LED")               # D10 = GPIO10: not a strapping pin
 for p in ("1", "3", "5", "6", "7", "8", "9", "10", "12", "14"):
     noconnect("U1", p)
 pg = pinpos[("U1", "13")]
@@ -291,33 +293,33 @@ place("Connector:Screw_Terminal_01x02", "J1", "PROBE CABLE", 35.56, 60.96,
 for pin, net in (("1", "PROBE_A"), ("2", "PROBE_B")):
     stub("J1", pin, -7.62, 0, net)
 
-# ---------------- Local alarm: BUZZ -> R4 1k -> BZ1 piezo -> GND ----------------
-place("Device:R", "R4", "1k", 154.94, 71.12, fp=R_FP_CF,
-      fields={"MPN": f"CF14JT1K00 - {BOUGHT}", "Role": "piezo series: limits the charging spike and any voltage the element generates when struck. 1k x ~10-20 nF piezo [I] = 10-20 us, vs 125 us half-cycle at 4 kHz"})
+# ---------------- Status LED: LED -> R4 47R -> LED1 LTL-4231N -> GND (active high) ----------------
+# Heartbeat at idle, fast flash on FAULT or WET (firmware). A stuck-on or dark LED = firmware not running.
+place("Device:R", "R4", "47", 154.94, 71.12, fp=R_FP_CF,
+      fields={"MPN": "CF14JT47R0 (5 %) - NOT on hand: buy; availability not checked",
+              "Role": "LED current limit, max brightness inside the 30 mA DC rating: R alone holds 26.6 mA worst case [D: (3.3-2.05)/47]; ~15-19 mA typical [I: pin resistance]"})
 t4, b4 = ends("R4")
-stub("R4", t4, 0, -2.54, "BUZZ")
-place("Device:Buzzer", "BZ1", "PIEZO (passive)", 154.94, 83.82, fp="Buzzer_Beeper:Buzzer_TDK_PS1240P02BT_D12.2mm_H6.5mm", dnp=True,
-      fields={"MPN": "TDK PS1240P02BT passive piezo or equivalent - NEVER BOUGHT: DNP until one is", "Role": "local alarm that works with Wi-Fi/HA down; LEDC PWM ~4 kHz. Passive piezo only: a magnetic buzzer needs a transistor"})
-p4 = pinpos[("R4", b4)]
-pb1, pb2 = pinpos[("BZ1", "1")], pinpos[("BZ1", "2")]
-top_bz = "1" if pb1[1] < pb2[1] else "2"
-bot_bz = "2" if top_bz == "1" else "1"
-tb = pinpos[("BZ1", top_bz)]
-wire(p4, (p4[0], tb[1]))
-wire((p4[0], tb[1]), tb)
-gnd("BZ1", bot_bz)
+stub("R4", t4, 0, -2.54, "LED")
+place("Device:LED", "LED1", "LTL-4231N", 154.94, 83.82, a=90, ta=90, fp="LED_THT:LED_D3.0mm",
+      tx=(3.81, -1.27, 3.81, 1.27, "right"),
+      fields={"MPN": f"Lite-On LTL-4231N green 3 mm diffused - {BOUGHT}",
+              "Ratings": "30 mA DC, 120 mW, VF 2.1 typ / 2.6 max at 20 mA [S: Lite-On BNS-OD-C131/A4 p.2]"})
+ta_, tk_ = ends("LED1")
+assert ta_ == "2", "LED anode (pin 2) must be on top, toward R4"
+p4, pa = pinpos[("R4", b4)], pinpos[("LED1", ta_)]
+wire(p4, (p4[0], pa[1]))
+wire((p4[0], pa[1]), pa)
+gnd("LED1", tk_)
 
 # ================= PROBE ENCLOSURE (on the floor at the condensate pump) =================
-place("Connector:Conn_01x02_Pin", "J2", "PROBE PINS", 63.5, 132.08,
-      fp="Connector_PinHeader_2.54mm:PinHeader_1x02_P2.54mm_Vertical", tx=(0, -3.5, 0, 6.5, None),
-      fields={"MPN": f"1x02 2.54 mm pin header, gold flash - {STOCK_NC}",
-              "Mount": "pins through the enclosure floor, tips touching the concrete; 2.54 mm gap is the sensing gap"})
-for pin, net in (("1", "PROBE_A"), ("2", "PROBE_B")):
-    p = pinpos[("J2", pin)]
-    dx = 10.16 if p[0] >= 63.5 else -10.16
-    stub("J2", pin, dx, 0, net)
-place("Device:R", "R5", "100k", 93.98, 134.62, fp=R_FP,
-      fields={"MPN": "RNMF14FTC100K - on hand (owner, 2026-12-21)", "Role": "END-OF-LINE: dry probe reads ~1.63 V, open cable ~0 V. Solder at the pins, seal in heat-shrink. Was 1M in 7094e9d"})
+for ref, x, net in (("E1", 55.88, "PROBE_A"), ("E2", 81.28, "PROBE_B")):
+    place("Mechanical:MountingHole_Pad", ref, "M8 BOLT", x, 127.0, fp="MountingHole:MountingHole_8.4mm_M8_Pad",
+          tx=(3.0, -2.0, 3.0, 0.5, "left"),
+          fields={"MPN": "M8 bolt from owner's stock, both from the same batch (two metals make a battery) - on hand (owner, 2026-12-21)",
+                  "Mount": "head down through the enclosure floor, head touching the concrete; washer + ring terminal + nut inside; 25 mm c-c; silicone the hole"})
+    stub(ref, "1", 0, 2.54, net)
+place("Device:R", "R5", "100k", 104.14, 134.62, fp=R_FP,
+      fields={"MPN": "RNMF14FTC100K - on hand (owner, 2026-12-21)", "Role": "END-OF-LINE: dry probe reads ~1.63 V, open cable ~0 V. Solder across the two ring terminals inside the box. Was 1M in 7094e9d"})
 t5, b5 = ends("R5")
 stub("R5", t5, 0, -2.54, "PROBE_A")
 stub("R5", b5, 0, 2.54, "PROBE_B")
@@ -330,7 +332,7 @@ def box(x1, y1, x2, y2, title):
 
 box(10.16, 35.56, 170.18, 106.68, "NODE ENCLOSURE - within a few inches of the outlet, USB-C powered")
 box(40.64, 119.38, 121.92, 152.4, "PROBE ENCLOSURE - on the floor beside the condensate pump")
-text("J1 to J2: the ~4 ft 2-wire 24 AWG cable (PROBE_A, PROBE_B).\\nThe nets are joined by the cable, not by a PCB trace.", 10.16, 110.49)
+text("J1 to E1/E2: the ~4 ft 2-wire 24 AWG cable (PROBE_A, PROBE_B).\\nThe nets are joined by the cable, not by a PCB trace.", 10.16, 110.49)
 
 # ---------------- notes ----------------
 NOTE = open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "leak_notes.txt"), encoding="utf-8").read()
@@ -339,7 +341,7 @@ text(NOTE, 180.34, 35.56, 1.0)
 head = (f'(kicad_sch (version 20260306) (generator "eeschema") (generator_version "10.0") (uuid "{ROOT}") (paper "A3")\n'
         '(title_block (title "Leak Detector Rev 1 - condensate pump floor probe, XIAO ESP32C3")'
         ' (date "2026-12-21") (rev "1 - UNBUILT") (company "WKC")'
-        ' (comment 1 "Pulsed drive D3, sense D1 (ADC1), piezo D10")'
+        ' (comment 1 "Pulsed drive D3, sense D1 (ADC1), status LED D10")'
         ' (comment 2 "End-of-line 100k at the probe: open cable is a fault, never dry")'
         ' (comment 3 "Thresholds [I] until the condensate and tap-water tests are run")'
         ' (comment 4 "Tags [S] [D] [I] [M]"))\n'
