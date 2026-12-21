@@ -13,9 +13,13 @@ for blk in re.split(r"\n\t\t\(net\n", t.split("(nets", 1)[1])[1:]:
     nets[name.lstrip("/")] = sorted(f"{r}.{p}" for r, p in nodes)
 
 # Two-pin passives: which pin lands where depends on rotation, so R/C pins compare as R1.x.
+# E1, E2 (M8 bolt electrodes) and R5 (end-of-line) sit at the probe, not on the PCB: since the owner's
+# 2026-12-21 17:24 save they are "Exclude from board", and kicad-cli leaves them out of the netlist, so
+# this check cannot see R5 across the probe any more - that is the README's job and a bench test's.
+# J1 pins as on the PCB (owner, 2026-12-21): pin 1 = PROBE_B (sense side), pin 2 = PROBE_A (drive side).
 INTENT = {
-    "PROBE_A": ["E1.1", "J1.1", "R1.x", "R5.x"],   # E1, E2 = M8 bolt electrodes (2026-12-21)
-    "PROBE_B": ["E2.1", "J1.2", "R2.x", "R5.x"],
+    "PROBE_A": ["J1.2", "R1.x"],
+    "PROBE_B": ["J1.1", "R2.x"],
     "PROBE_DRIVE": ["R1.x", "U1.GPIO5"],          # XIAO D3 = GPIO5
     "PROBE_SENSE": ["C1.x", "R2.x", "R3.x", "U1.2"],  # XIAO D1 = GPIO3 = ADC1_CH3
     "LED": ["R4.x", "U1.11"],                     # XIAO D10 = GPIO10 (was BUZZ until 2026-12-21)
