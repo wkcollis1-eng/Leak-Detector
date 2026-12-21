@@ -1,0 +1,4 @@
+(sym_lib_table
+  (version 7)
+  (lib (name "leak_detector")(type "KiCad")(uri "${KIPRJMOD}/lib/leak_detector.kicad_sym")(options "")(descr "Leak detector project symbols"))
+)

@@ -1,0 +1,32 @@
+DESIGN NOTES (Rev 1, 2026-12-21, UNBUILT)
+
+Unattended moment: the condensate pump (shared by the Aprilaire E080 and the
+Navien) fails while nobody is home; condensate overflows onto the floor.
+Working at that moment = wet floor -> alarm within ~1 min; node dead -> HA
+alert (unavailable > 5 min); cable cut or probe pulled away -> FAULT, never dry.
+
+SENSING (firmware): drive PROBE_DRIVE high ~20 ms every 10 s, read the ADC,
+release. Duty ~0.2 % [D: 20 ms / 10 s] so the anode pin is not eaten by DC
+electrolysis. Between pulses the pin is an input (high-Z).
+
+Divider, 3.3 V drive, Rs = R1+R2 = 2k, Rpd = R3 = 100k, Reol = R5 = 1M [D]:
+  open cable / probe gone : ~0 V           -> FAULT
+  dry                     : 0.30 V  [D: 3.3*100/(100+2+1000)]
+  wet, water ~300 kohm    : 1.00 V  [D: 1M||300k = 231k]  (water R is [I])
+  wet, tap water ~10 kohm : saturates (C3 ADC ~2.5 V max at 12 dB) -> WET
+  shorted cable           : ~3.2 V  -> WET (fails toward a false alarm)
+Default thresholds WET > 0.6 V, OPEN < 0.15 V are [I]. They become HA number
+entities and are set from measurements on THIS floor: a teaspoon of real E080
+condensate, a teaspoon of tap water, and a 24 h dry log. E080 condensate is
+near-distilled [I] and may read far lower than tap water.
+
+Probe: the header pin tips touch the concrete (or sit 1-2 mm above) at the
+low side of the pump, where overflow pools first (owner to choose the spot).
+
+NOT COVERED: a leak at the Navien's own water fittings or relief valve unless
+that water runs to the pump. The SDR water meter LeakNow alarm covers the
+pressurised side, more slowly.
+
+Pins: D1 GPIO3 ADC1_CH3 sense, D3 GPIO5 drive, D10 GPIO10 piezo. None is a
+strapping pin (C3 straps: GPIO2, GPIO8, GPIO9). At reset GPIO5 is an input,
+so the probe is unpowered until firmware runs.
