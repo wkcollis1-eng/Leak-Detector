@@ -25,12 +25,28 @@ reads a two-pin probe on the floor through ~4 ft of 2-wire 24 AWG cable.
 
 - **Pulsed drive:** D3 (GPIO5) drives the probe for about 20 ms every 10 s, and the ADC reads D1 (GPIO3, ADC1).
 - **Duty:** about 0.2 % [D: 20 ms / 10 s], so the positive pin is not eaten away by DC electrolysis.
-- **End-of-line resistor:** a 1 MΩ resistor (R5) across the probe pins means a dry probe reads about 0.30 V [D], not 0 V. An open cable reads about 0 V and becomes a FAULT state of its own.
-- **Thresholds:** WET > 0.6 V and OPEN < 0.15 V are [I] until they are measured on the real floor with:
+- **End-of-line resistor:** a 100 kΩ resistor (R5) across the probe pins means a dry probe reads about 1.63 V [D: 3.3×100/(100+2+100)], not 0 V. An open cable reads about 0 V and becomes a FAULT state of its own.
+- **Thresholds:** WET > 2.0 V and OPEN < 0.8 V are [I] until they are measured on the real floor with:
   - a teaspoon of E080 condensate
   - a teaspoon of tap water
   - a 24 h dry log
-- **Local alarm:** a passive piezo (BZ1) on D10 sounds even with Wi-Fi or HA down.
+- **Sensitivity:** at WET > 2.0 V the probe sees water below about 170 kΩ [D: Rpar = 330/2.0 − 102 = 63k; Rw = 63×100/37].
+- **Why 100k and not 1M:** R5 was 1 MΩ in commit 7094e9d (it would see about 810 kΩ water [D]), but no 1 MΩ is on hand and 100 kΩ is (owner, 2026-12-21). If E080 condensate does not read above 2.0 V in the teaspoon test, fit an RNMF14FTC1M00 and go back to WET > 0.6 V, OPEN < 0.15 V [I].
+- **Local alarm:** a passive piezo (BZ1) on D10 sounds even with Wi-Fi or HA down. BZ1 has never been bought, so it is marked DNP (not fitted) until one is.
+
+## Parts (re-picked 2026-12-21 from the owner's DigiKey purchase history; counts not confirmed except R3/R5)
+
+| ref | value | part | source |
+|---|---|---|---|
+| U1 | XIAO ESP32-C3 | Seeed 113991054 | bought; board choice not confirmed |
+| R1, R2, R4 | 1k | CF14JT1K00 (carbon film, 6.3 mm body) | bought |
+| R3, R5 | 100k | RNMF14FTC100K | on hand (owner) |
+| C1 | 10 nF | Vishay K103K10X7RF53L2 | bought |
+| J1 | 2-pos 3.81 mm | Phoenix Contact 5442756 | bought |
+| J2 | 1×02 2.54 mm header | — | no match in history: part still to choose |
+| BZ1 | passive piezo | TDK PS1240P02BT or equivalent | never bought: DNP |
+
+R4 was 100 Ω in 7094e9d. 1k is used because it is on hand: 1k with a ~10–20 nF piezo [I] is 10–20 µs, against a 125 µs half-cycle at 4 kHz, so the buzzer is a little quieter but still works.
 
 ## Verified (2026-12-21)
 
@@ -40,11 +56,13 @@ reads a two-pin probe on the floor through ~4 ft of 2-wire 24 AWG cable.
   - renaming one PROBE_B label → netcheck reports 2 mismatches, exit 1
   - deleting one no-connect marker → ERC reports `pin_not_connected`
 
-**Not verified:** no PCB, no BOM stock check (every MPN says "stock not confirmed"), no firmware.
+**Not verified:** no PCB and no firmware. The parts are checked against purchase history only, not a count of what is in the drawer (R3/R5 excepted).
 
 ## Open
 
 - **Board:** XIAO ESP32-C3 is the proposed board, not yet confirmed by the owner.
+- **J2 probe pins:** no matching header in the purchase history; part still to choose.
+- **BZ1:** buy a passive piezo, or leave it off.
 - **Probe position:** exactly where the probe sits at the pump is the owner's call (the low side, where overflow pools first).
 - **Not covered:** a leak at the Navien's own water fittings, unless the water runs to the pump.
 

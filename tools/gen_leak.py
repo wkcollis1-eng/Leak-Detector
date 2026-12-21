@@ -222,9 +222,15 @@ def text(s, x, y, size=1.27):
     items.append(f'(text "{s}" (exclude_from_sim no) (at {x:g} {y:g} 0) {eff(size, justify="left top")} (uuid "{U()}"))')
 
 
-R_FP = "Resistor_THT:R_Axial_DIN0204_L3.6mm_D1.6mm_P5.08mm_Horizontal"
-C_FP = "Capacitor_THT:C_Disc_D3.0mm_W1.6mm_P2.50mm"
+R_FP = "Resistor_THT:R_Axial_DIN0204_L3.6mm_D1.6mm_P5.08mm_Horizontal"     # RNMF14 metal film, 3.3 mm body
+R_FP_CF = "Resistor_THT:R_Axial_DIN0207_L6.3mm_D2.5mm_P7.62mm_Horizontal"  # CF14 carbon film, 6.3 mm body
+C_FP = "Capacitor_THT:C_Disc_D3.8mm_W2.6mm_P2.50mm"
 STOCK_NC = "stock not confirmed"
+BOUGHT = "in DigiKey purchase history, count not confirmed"
+# 2026-12-21: parts re-picked from the owner's DigiKey history (kicad-lib parts/PARTS.md).
+# R5 was 1M in 7094e9d; no 1M was ever bought, so R5 = 100k (owner confirmed 100k on hand).
+# R4 was 100R (never bought) -> 1k CF14. J1 was a 3.5 mm block -> Phoenix 5442756 (bought).
+# BZ1 has never been bought: DNP until one is.
 
 # ================= NODE ENCLOSURE (beside the outlet) =================
 # ---------------- MCU ----------------
@@ -246,22 +252,22 @@ items.append(f'(junction (at {pg[0] + 3.81:g} {pg[1]:g}) (diameter 0) (color 0 0
 text("U1 D2 (GPIO4, ADC1) is spare: a second probe channel\\nrepeats R1-R3/C1 on it and D4 (GPIO6) as its drive.", 93.98, 93.98)
 
 # ---------------- Probe drive: PROBE_DRIVE -> R1 1k -> PROBE_A (J1.1) ----------------
-place("Device:R", "R1", "1k", 45.72, 50.8, a=90, fp=R_FP, tx=(0, -3.2, 0, 3.2, None),
-      fields={"MPN": f"RNMF14FTC1K00 - {STOCK_NC}", "Role": "series: limits GPIO current from ESD/miswire on the 4 ft cable"})
+place("Device:R", "R1", "1k", 45.72, 50.8, a=90, fp=R_FP_CF, tx=(0, -3.2, 0, 3.2, None),
+      fields={"MPN": f"CF14JT1K00 - {BOUGHT}", "Role": "series: limits GPIO current from ESD/miswire on the 4 ft cable"})
 l, r = lr("R1")
 stub("R1", l, -5.08, 0, "PROBE_A")
 stub("R1", r, 5.08, 0, "PROBE_DRIVE")
 
 # ---------------- Probe sense: PROBE_B (J1.2) -> R2 1k -> PROBE_SENSE; R3 100k + C1 10nF to GND ----------------
-place("Device:R", "R2", "1k", 45.72, 71.12, a=90, fp=R_FP, tx=(0, -3.2, 0, 3.2, None),
-      fields={"MPN": f"RNMF14FTC1K00 - {STOCK_NC}", "Role": "series: limits ADC-pin current from ESD/miswire on the 4 ft cable"})
+place("Device:R", "R2", "1k", 45.72, 71.12, a=90, fp=R_FP_CF, tx=(0, -3.2, 0, 3.2, None),
+      fields={"MPN": f"CF14JT1K00 - {BOUGHT}", "Role": "series: limits ADC-pin current from ESD/miswire on the 4 ft cable"})
 l, r = lr("R2")
 stub("R2", l, -5.08, 0, "PROBE_B")
 pr2 = pinpos[("R2", r)]
 place("Device:R", "R3", "100k", 58.42, 78.74, fp=R_FP,
-      fields={"MPN": f"RNMF14FTC100K - {STOCK_NC}", "Role": "sense pull-down: divider bottom against R5 (dry) or water (wet)"})
+      fields={"MPN": "RNMF14FTC100K - on hand (owner, 2026-12-21)", "Role": "sense pull-down: divider bottom against R5 (dry) or water (wet)"})
 place("Device:C", "C1", "10nF", 68.58, 78.74, fp=C_FP,
-      fields={"MPN": f"10 nF C0G/X7R disc, 50 V - {STOCK_NC}", "Role": "ADC hold: SAR sample cap charges from a ~90k source"})
+      fields={"MPN": f"Vishay K103K10X7RF53L2 (10 nF 50 V X7R) - {BOUGHT}", "Role": "ADC hold: SAR sample cap charges from a ~50k source"})
 t3, b3 = ends("R3")
 t1, b1 = ends("C1")
 n3, n1 = pinpos[("R3", t3)], pinpos[("C1", t1)]
@@ -279,19 +285,19 @@ gnd("C1", b1)
 
 # ---------------- Cable terminal at the node ----------------
 place("Connector:Screw_Terminal_01x02", "J1", "PROBE CABLE", 35.56, 60.96,
-      fp="TerminalBlock_Phoenix:TerminalBlock_Phoenix_PT-1,5-2-3.5-H_1x02_P3.50mm_Horizontal",
-      fields={"MPN": f"2-pos 3.5 mm terminal block - {STOCK_NC}", "Pins": "1 PROBE_A (drive) / 2 PROBE_B (sense)",
+      fp="TerminalBlock_Phoenix:TerminalBlock_Phoenix_MKDS-1-2-3.81_1x02_P3.81mm_Horizontal",
+      fields={"MPN": f"Phoenix Contact 5442756 (2P 3.81 mm side entry) - {BOUGHT}", "Pins": "1 PROBE_A (drive) / 2 PROBE_B (sense)",
               "Cable": "2-wire 24 AWG, ~4 ft (owner, 2026-12-21)"})
 for pin, net in (("1", "PROBE_A"), ("2", "PROBE_B")):
     stub("J1", pin, -7.62, 0, net)
 
-# ---------------- Local alarm: BUZZ -> R4 100R -> BZ1 piezo -> GND ----------------
-place("Device:R", "R4", "100", 154.94, 71.12, fp=R_FP,
-      fields={"MPN": f"RNMF14FTC100R - {STOCK_NC}", "Role": "piezo series: limits the capacitive charging spike and any voltage the element generates when struck"})
+# ---------------- Local alarm: BUZZ -> R4 1k -> BZ1 piezo -> GND ----------------
+place("Device:R", "R4", "1k", 154.94, 71.12, fp=R_FP_CF,
+      fields={"MPN": f"CF14JT1K00 - {BOUGHT}", "Role": "piezo series: limits the charging spike and any voltage the element generates when struck. 1k x ~10-20 nF piezo [I] = 10-20 us, vs 125 us half-cycle at 4 kHz"})
 t4, b4 = ends("R4")
 stub("R4", t4, 0, -2.54, "BUZZ")
-place("Device:Buzzer", "BZ1", "PIEZO (passive)", 154.94, 83.82, fp="Buzzer_Beeper:Buzzer_TDK_PS1240P02BT_D12.2mm_H6.5mm",
-      fields={"MPN": f"TDK PS1240P02BT passive piezo or equivalent - {STOCK_NC}", "Role": "local alarm that works with Wi-Fi/HA down; LEDC PWM ~4 kHz. Passive piezo only: a magnetic buzzer needs a transistor"})
+place("Device:Buzzer", "BZ1", "PIEZO (passive)", 154.94, 83.82, fp="Buzzer_Beeper:Buzzer_TDK_PS1240P02BT_D12.2mm_H6.5mm", dnp=True,
+      fields={"MPN": "TDK PS1240P02BT passive piezo or equivalent - NEVER BOUGHT: DNP until one is", "Role": "local alarm that works with Wi-Fi/HA down; LEDC PWM ~4 kHz. Passive piezo only: a magnetic buzzer needs a transistor"})
 p4 = pinpos[("R4", b4)]
 pb1, pb2 = pinpos[("BZ1", "1")], pinpos[("BZ1", "2")]
 top_bz = "1" if pb1[1] < pb2[1] else "2"
@@ -310,8 +316,8 @@ for pin, net in (("1", "PROBE_A"), ("2", "PROBE_B")):
     p = pinpos[("J2", pin)]
     dx = 10.16 if p[0] >= 63.5 else -10.16
     stub("J2", pin, dx, 0, net)
-place("Device:R", "R5", "1M", 93.98, 134.62, fp=R_FP,
-      fields={"MPN": f"RNMF14FTC1M00 - {STOCK_NC}", "Role": "END-OF-LINE: dry probe reads ~0.30 V, open cable ~0 V. Solder at the pins, seal in heat-shrink"})
+place("Device:R", "R5", "100k", 93.98, 134.62, fp=R_FP,
+      fields={"MPN": "RNMF14FTC100K - on hand (owner, 2026-12-21)", "Role": "END-OF-LINE: dry probe reads ~1.63 V, open cable ~0 V. Solder at the pins, seal in heat-shrink. Was 1M in 7094e9d"})
 t5, b5 = ends("R5")
 stub("R5", t5, 0, -2.54, "PROBE_A")
 stub("R5", b5, 0, 2.54, "PROBE_B")
@@ -334,7 +340,7 @@ head = (f'(kicad_sch (version 20260306) (generator "eeschema") (generator_versio
         '(title_block (title "Leak Detector Rev 1 - condensate pump floor probe, XIAO ESP32C3")'
         ' (date "2026-12-21") (rev "1 - UNBUILT") (company "WKC")'
         ' (comment 1 "Pulsed drive D3, sense D1 (ADC1), piezo D10")'
-        ' (comment 2 "End-of-line 1M at the probe: open cable is a fault, never dry")'
+        ' (comment 2 "End-of-line 100k at the probe: open cable is a fault, never dry")'
         ' (comment 3 "Thresholds [I] until the condensate and tap-water tests are run")'
         ' (comment 4 "Tags [S] [D] [I] [M]"))\n'
         '(lib_symbols\n' + "\n".join(BLOCKS.values()) + '\n)\n')
