@@ -1,9 +1,8 @@
 # =============================================================================
 # BASEMENT LEAK NODE  -  floor beside the shared condensate pump
 # -----------------------------------------------------------------------------
-# Only names and this node's own API key live here. The floor probe is in
-# leak-node-common.yaml, shared by the three leak nodes. The pump's high-water
-# switch is in leak-pump-switch.yaml, which only this node has.
+# Only names and this node's own API key live here. All behaviour is in
+# leak-node-common.yaml, shared by the three leak nodes.
 #
 # To add once the node has a DHCP reservation: wifi: use_address (the Device
 # Builder cannot resolve .local names; see basement-th-node.yaml).
@@ -20,4 +19,3 @@ api:
 
 packages:
   common: !include leak-node-common.yaml
-  pump: !include leak-pump-switch.yaml

@@ -15,22 +15,6 @@
 		(comment 4 "Tags [S] [D] [I] [M]")
 	)
 	(lib_symbols
-(symbol "leak_detector:FLOAT_SWITCH_NC" (pin_names (offset 1.016) (hide yes)) (exclude_from_sim no) (in_bom yes) (on_board yes)
-(property "Reference" "SW" (at 0 5.08 0) (effects (font (size 1.27 1.27))))
-(property "Value" "FLOAT_SWITCH_NC" (at 0 2.54 0) (effects (font (size 1.27 1.27))))
-(property "Footprint" "" (at 0 0 0) (hide yes) (effects (font (size 1.27 1.27))))
-(property "Datasheet" "" (at 0 0 0) (hide yes) (effects (font (size 1.27 1.27))))
-(property "Description" "Float switch, normally closed: the rising float lifts the bar and opens the contact" (at 0 0 0) (hide yes) (effects (font (size 1.27 1.27))))
-(symbol "FLOAT_SWITCH_NC_0_1"
-(circle (center -2.032 0) (radius 0.508) (stroke (width 0) (type default)) (fill (type none)))
-(circle (center 2.032 0) (radius 0.508) (stroke (width 0) (type default)) (fill (type none)))
-(polyline (pts (xy -2.54 0.508) (xy 2.54 0.508)) (stroke (width 0.254) (type default)) (fill (type none)))
-(polyline (pts (xy 0 0.508) (xy 0 -1.778)) (stroke (width 0) (type default)) (fill (type none)))
-(circle (center 0 -2.54) (radius 0.762) (stroke (width 0.254) (type default)) (fill (type background))))
-(symbol "FLOAT_SWITCH_NC_1_1"
-(pin passive line (at -5.08 0 0) (length 2.54) (name "C" (effects (font (size 1.27 1.27)))) (number "1" (effects (font (size 1.27 1.27)))))
-(pin passive line (at 5.08 0 180) (length 2.54) (name "NC" (effects (font (size 1.27 1.27)))) (number "2" (effects (font (size 1.27 1.27))))))
-)
 (symbol "leak_detector:BOLT_LINK_M8" (pin_names (offset 1.016) (hide yes)) (exclude_from_sim no) (in_bom yes) (on_board yes)
 (property "Reference" "E" (at 0 3.81 0) (effects (font (size 1.27 1.27))))
 (property "Value" "BOLT_LINK_M8" (at 0 -3.81 0) (effects (font (size 1.27 1.27))))
@@ -1565,7 +1549,7 @@
 		)
 		(uuid "0808eeeb-eeb9-41f8-80e2-e8fb2f4c2d56")
 	)
-	(text "D2 (GPIO4) was spare for a second probe until 2026-12-22.\nJ3, R6, R7, C2: basement node only. Leave them off the others."
+	(text "U1 D2 (GPIO4, ADC1) is spare: a second probe channel\nrepeats R1-R3/C1 on it and D4 (GPIO6) as its drive."
 		(exclude_from_sim no)
 		(at 93.98 93.98 0)
 		(effects
@@ -1609,7 +1593,7 @@
 		)
 		(uuid "bdf57ee2-d701-4831-a86b-2f3af7090cc3")
 	)
-	(text "DESIGN NOTES (Rev 1, 2026-12-21, UNBUILT)\n\nUnattended moment: the condensate pump (shared by the Aprilaire E080 and the\nNavien) fails while nobody is home; condensate overflows onto the floor.\nWorking at that moment = wet floor -> alarm within ~1 min; node dead -> HA\nalert (unavailable > 5 min); cable cut or a bolt nut loose -> FAULT, never\ndry. A probe moved or lifted off the floor reads DRY (R5 travels with it), so\nthe box is fixed to the floor. (Corrected 2026-12-21: this said \"pulled away\"\ngives FAULT.)\n\nALARM (owner, 2026-12-21): bell only, no phone push.\n  1. Pump high-water switch -> THIS NODE, on D2 (owner, 2026-12-22). It warns\n     before the tank overflows. It is not wired to the E080 and does not\n     control it.\n  2. E080 Kasa plug off, on pump high water or floor WET: optional (owner,\n     2026-12-22), in the HA dehumidifier package. Not written, so for now\n     nothing stops the water automatically.\n\nPUMP SWITCH (SW1): the pump is a Sauermann Si-1801 (owner). Its high-level\nswitch is a normally closed dry contact [S: Sauermann N921/04 p.8-9] that\nopens at 64 mm of water; the pump starts at 53 mm and stops at 42 mm [S:\nsame, Fig.4 p.3]. US limit: class 2 circuit, 42 V peak [S: same, p.9]; here\nit sees 3.3 V, 2.5 mA. That the pump's two loose wires are this switch is [I]\nuntil metered. CHECK FIRST that both are isolated from the 120 V plug.\nR9 and R8 go AT THE PUMP, so every cable fault reads differently. 3.3 V\nthrough R6 = 1k, loop R to GND [D: 3.3*R/(1000+R)]:\n  shorted cable, dead ADC : 0 V                       -> FAULT\n  normal, contact closed  : 0.82 V  [D: R = 330]\n  high water, contact open: 1.66 V  [D: R = 330+680]  -> PUMP HIGH WATER\n  cut cable               : 3.3 V (ADC tops out ~2.5) -> FAULT\nLimits 0.4 / 1.2 / 2.1 V. With 5 % parts, 3 % supply and 40 mV ADC error the\ntwo middle states stay within 0.70-0.95 V and 1.49-1.83 V [D; the ADC and\nsupply tolerances are [I]].\n\nSENSING (firmware): drive PROBE_DRIVE high ~20 ms every 10 s, read the ADC,\nrelease. Duty ~0.2 % [D: 20 ms / 10 s] so the anode pin is not eaten by DC\nelectrolysis. Between pulses the pin is an input (high-Z).\n\nDivider, 3.3 V drive, Rs = R1+R2 = 2k, Rpd = R3 = 100k,\nReol = R5 = 300k (270k to 330k gives 0.89 to 0.76 V dry) [D]:\n  open cable / loose nut  : ~0 V           -> FAULT\n  dry                     : 0.82 V  [D: 3.3*100/(300+2+100)]\n  wet, water ~100 kohm    : 1.86 V  [D: 300k||100k = 75k]  (water R is [I])\n  wet, tap water ~10 kohm : saturates (C3 ADC ~2.5 V max at 12 dB) -> WET\n  shorted cable           : ~3.2 V  -> WET (fails toward a false alarm)\nThresholds for this divider: WET > 1.1 V, OPEN < 0.4 V, both [I]. WET at 1.1 V\nsees water below ~582 kohm [D: Rpar = 330/1.1 - 102 = 198k; Rw = 198*300/102];\nOPEN at 0.4 V also flags ~423 kohm of added series resistance (a corroded\njoint) [D: 330/0.4 - 402].\nFIRMWARE 0.1-draft STILL STARTS AT 2.0 / 0.8 V, for the old 100k: change it\nbefore flashing a node with this probe. At 0.8 V a dry probe (0.82 V) is on\nthe edge of FAULT.\nWhy 300k: Reol was 100k (dry 1.63 V, saw ~170 kohm at WET 2.0 V), which left a\nnarrow window for near-pure dehumidifier water. 1M (7094e9d) sees ~810 kohm\nat WET 0.6 V but is closer to a false alarm on damp concrete, and its dry\nreading (0.30 V) is close to an open cable's [D].\nThresholds become HA number entities set from measurements on THIS floor: a\nteaspoon of store-bought distilled water (the hard case: about as pure as E080\ncondensate or purer [I]), one of real E080 condensate, one of pump-tank water,\none of tap water, and a 24 h dry log. A winter dry log does not cover a humid\nJuly: re-check. If distilled does not read WET, fit one RNMF14FTC1M00 for\nR5 and use WET > 0.6 V, OPEN < 0.15 V [I].\n\nProbe (owner, 2026-12-21): four M8 bolts, heads down through the box floor,\nheads touching the concrete, on a 20 mm square. Diagonal bolts are the same\nside: E1+E3 drive, E2+E4 sense, so every bolt has two neighbours of the other\nside. They clamp the probe board, a 35 x 35 mm PCB of its own (kicad/probe).\nOn each bolt: washer, nut, PCB, nut. The cable's two ring terminals go on top of\nE1 and E2, under the top nut. Every bolt has a top pad and a bottom pad\nthat the board does NOT join; only the bolt and its nuts do. The loop is\n  cable ring -> E1 -> E3 -> R5 -> E4 -> E2 -> cable ring\nthrough all four bolts, so a loose nut or a broken trace reads FAULT, never\ndry. A washer on the PCB must be 14 mm OD or less. Do not plate, solder or\nbridge a top pad to its bottom pad: that hides a loose nut.\nOnly a wet test proves the bolt heads still conduct to the water.\nAll four bolts from one batch: two metals in water make a cell that offsets\nthe ADC. Water R ~28 kohm [D: rho/(2 pi t) * ln(20/(7*sqrt 2)); rho 50 kohm-cm\nand 2 mm film are [I]]; two bolts at 25 mm were ~94 kohm on the same inputs.\nSilicone each bolt hole. Adjacent to the pump (owner), where poured water runs.\n\nSTATUS LED (D10 -> R4 47R -> LED1): heartbeat at idle; fast flash on FAULT\nor WET. A steady-on or dark LED means the firmware is not running.\nLTL-4231N: 30 mA DC max, 120 mW; VF 2.1 typ / 2.6 max at 20 mA [S: Lite-On\nBNS-OD-C131/A4 p.2]; brightness rises linearly to 30 mA (Fig.4, p.4).\nR4 alone holds the worst case under 30 mA: (3.3 - 2.05)/47 = 26.6 mA [D;\nVF 2.05 V at ~27 mA is Fig.2 read by eye less 0.15 V spread [I]]. Typical\n~15 mA at the default 20 mA pad drive, ~19 mA with drive_strength 40mA [I:\npin resistance ~33 / ~16.5 ohm; 16.5 = (3.3-2.64)/40 mA, ESP32-C3\ndatasheet v2.5 Table 5-4 p.56 [S]]. LED dissipation <= 59 mW [D].\n\nNOT COVERED: Navien condensate if the pump fails - nothing here stops it, and\nonly the bell reports it. Also a leak at the Navien's own water fittings or relief valve unless\nthat water runs to the pump. The SDR water meter LeakNow alarm covers the\npressurised side, more slowly.\n\nPins: D1 GPIO3 ADC1_CH3 sense, D2 GPIO4 ADC1_CH4 pump switch, D3 GPIO5 drive,\nD10 GPIO10 LED. None is a strapping pin (C3 straps: GPIO2, GPIO8, GPIO9). At\nreset GPIO5 is an input, so the probe is unpowered until firmware runs."
+	(text "DESIGN NOTES (Rev 1, 2026-12-21, UNBUILT)\n\nUnattended moment: the condensate pump (shared by the Aprilaire E080 and the\nNavien) fails while nobody is home; condensate overflows onto the floor.\nWorking at that moment = wet floor -> alarm within ~1 min; node dead -> HA\nalert (unavailable > 5 min); cable cut or a bolt nut loose -> FAULT, never\ndry. A probe moved or lifted off the floor reads DRY (R5 travels with it), so\nthe box is fixed to the floor. (Corrected 2026-12-21: this said \"pulled away\"\ngives FAULT.)\n\nALARM (owner, 2026-12-21): bell only, no phone push.\n  1. Floor probe WET -> bell. Nothing stops the water automatically.\n  2. E080 Kasa plug off on floor WET: optional (owner, 2026-12-22), in the\n     HA dehumidifier package. Not written.\n\nNO PUMP SWITCH (owner, 2026-12-22: simpler, more likely right the first\ntime). Wired to D2 for part of 2026-12-22 (J3, R6-R9, C2), then removed:\npump wiring could give node GND a second path to earth beside the probe's\ncontact with the concrete, and earth leakage pulls a wet reading toward dry.\nKeep node GND floating: power from a supply whose USB ground is not tied to\nthe earth pin.\n\nSENSING (firmware): drive PROBE_DRIVE high ~20 ms every 10 s, read the ADC,\nrelease. Duty ~0.2 % [D: 20 ms / 10 s] so the anode pin is not eaten by DC\nelectrolysis. Between pulses the pin is an input (high-Z).\n\nDivider, 3.3 V drive, Rs = R1+R2 = 2k, Rpd = R3 = 100k,\nReol = R5 = 300k (270k to 330k gives 0.89 to 0.76 V dry) [D]:\n  open cable / loose nut  : ~0 V           -> FAULT\n  dry                     : 0.82 V  [D: 3.3*100/(300+2+100)]\n  wet, water ~100 kohm    : 1.86 V  [D: 300k||100k = 75k]  (water R is [I])\n  wet, tap water ~10 kohm : saturates (C3 ADC ~2.5 V max at 12 dB) -> WET\n  shorted cable           : ~3.2 V  -> WET (fails toward a false alarm)\nThresholds for this divider: WET > 1.1 V, OPEN < 0.4 V, both [I]. WET at 1.1 V\nsees water below ~582 kohm [D: Rpar = 330/1.1 - 102 = 198k; Rw = 198*300/102];\nOPEN at 0.4 V also flags ~423 kohm of added series resistance (a corroded\njoint) [D: 330/0.4 - 402].\nFIRMWARE 0.1-draft STILL STARTS AT 2.0 / 0.8 V, for the old 100k: change it\nbefore flashing a node with this probe. At 0.8 V a dry probe (0.82 V) is on\nthe edge of FAULT.\nWhy 300k: Reol was 100k (dry 1.63 V, saw ~170 kohm at WET 2.0 V), which left a\nnarrow window for near-pure dehumidifier water. 1M (7094e9d) sees ~810 kohm\nat WET 0.6 V but is closer to a false alarm on damp concrete, and its dry\nreading (0.30 V) is close to an open cable's [D].\nThresholds become HA number entities set from measurements on THIS floor: a\nteaspoon of store-bought distilled water (the hard case: about as pure as E080\ncondensate or purer [I]), one of real E080 condensate, one of pump-tank water,\none of tap water, and a 24 h dry log. A winter dry log does not cover a humid\nJuly: re-check. If distilled does not read WET, fit one RNMF14FTC1M00 for\nR5 and use WET > 0.6 V, OPEN < 0.15 V [I].\n\nProbe (owner, 2026-12-21): four M8 bolts, heads down through the box floor,\nheads touching the concrete, on a 20 mm square. Diagonal bolts are the same\nside: E1+E3 drive, E2+E4 sense, so every bolt has two neighbours of the other\nside. They clamp the probe board, a 35 x 35 mm PCB of its own (kicad/probe).\nOn each bolt: washer, nut, PCB, nut. The cable's two ring terminals go on top of\nE1 and E2, under the top nut. Every bolt has a top pad and a bottom pad\nthat the board does NOT join; only the bolt and its nuts do. The loop is\n  cable ring -> E1 -> E3 -> R5 -> E4 -> E2 -> cable ring\nthrough all four bolts, so a loose nut or a broken trace reads FAULT, never\ndry. A washer on the PCB must be 14 mm OD or less. Do not plate, solder or\nbridge a top pad to its bottom pad: that hides a loose nut.\nOnly a wet test proves the bolt heads still conduct to the water.\nAll four bolts from one batch: two metals in water make a cell that offsets\nthe ADC. Water R ~28 kohm [D: rho/(2 pi t) * ln(20/(7*sqrt 2)); rho 50 kohm-cm\nand 2 mm film are [I]]; two bolts at 25 mm were ~94 kohm on the same inputs.\nSilicone each bolt hole. Adjacent to the pump (owner), where poured water runs.\n\nSTATUS LED (D10 -> R4 47R -> LED1): heartbeat at idle; fast flash on FAULT\nor WET. A steady-on or dark LED means the firmware is not running.\nLTL-4231N: 30 mA DC max, 120 mW; VF 2.1 typ / 2.6 max at 20 mA [S: Lite-On\nBNS-OD-C131/A4 p.2]; brightness rises linearly to 30 mA (Fig.4, p.4).\nR4 alone holds the worst case under 30 mA: (3.3 - 2.05)/47 = 26.6 mA [D;\nVF 2.05 V at ~27 mA is Fig.2 read by eye less 0.15 V spread [I]]. Typical\n~15 mA at the default 20 mA pad drive, ~19 mA with drive_strength 40mA [I:\npin resistance ~33 / ~16.5 ohm; 16.5 = (3.3-2.64)/40 mA, ESP32-C3\ndatasheet v2.5 Table 5-4 p.56 [S]]. LED dissipation <= 59 mW [D].\n\nNOT COVERED: Navien condensate if the pump fails - nothing here stops it, and\nonly the bell reports it. Also a leak at the Navien's own water fittings or relief valve unless\nthat water runs to the pump. The SDR water meter LeakNow alarm covers the\npressurised side, more slowly.\n\nPins: D1 GPIO3 ADC1_CH3 sense, D3 GPIO5 drive, D10 GPIO10 LED. None is a\nstrapping pin (C3 straps: GPIO2, GPIO8, GPIO9). At reset GPIO5 is an input,\nso the probe is unpowered until firmware runs. D2 (GPIO4, ADC1) is spare."
 		(exclude_from_sim no)
 		(at 180.34 35.56 0)
 		(effects
@@ -1650,12 +1634,20 @@
 		(uuid "b1738e75-c03c-4076-905a-6b478a2c7997")
 	)
 	(no_connect
+		(at 93.98 73.66)
+		(uuid "174d61bd-8c12-49f8-8499-aa7167d2597c")
+	)
+	(no_connect
 		(at 134.62 81.28)
 		(uuid "511f1e46-7032-4d70-a3a7-ccef407d338b")
 	)
 	(no_connect
 		(at 134.62 83.82)
 		(uuid "5cd07638-c4e9-4651-8801-75fac3f6af3a")
+	)
+	(no_connect
+		(at 134.62 73.66)
+		(uuid "623c6010-c54c-4809-ac78-fe38d2327e49")
 	)
 	(no_connect
 		(at 134.62 78.74)
@@ -3629,425 +3621,6 @@
 (pin "1" (uuid "82143421-1174-4045-aeea-33a99922e675"))
 (pin "2" (uuid "c0962b92-1787-492a-99b2-a176c1114278"))
 (instances (project "leak_detector" (path "/e45d507e-89de-4df8-84e1-c0d9312b8db6" (reference "J2") (unit 1))))
-	)
-	(symbol (lib_id "Connector:Screw_Terminal_01x02") (at 78.74 46.99 0) (mirror y) (unit 1) (body_style 1) (exclude_from_sim no) (in_bom yes) (on_board yes) (in_pos_files yes) (dnp no) (uuid "e2237de0-df0b-4deb-8cc7-a8d178ac3511")
-(property "Reference" "J3" (at 74.93 41.91 0) (effects (font (size 1.27 1.27)) (justify left)))
-(property "Value" "PUMP SWITCH" (at 74.93 44.45 0) (effects (font (size 1.27 1.27)) (justify left)))
-(property "Footprint" "TerminalBlock_TE-Connectivity:TerminalBlock_TE_282834-2_1x02_P2.54mm_Horizontal" (at 78.74 46.99 0) (hide yes) (effects (font (size 1.27 1.27))))
-(property "Datasheet" "" (at 78.74 46.99 0) (hide yes) (effects (font (size 1.27 1.27))))
-(property "Description" "2W, 2.54MM PITCH TERM-BLOCK, SID" (at 78.74 46.99 0) (hide yes) (effects (font (size 1.27 1.27))))
-(property "MPN" "TBC05-02-1-G-G" (at 78.74 46.99 0) (hide yes) (effects (font (size 1.27 1.27))))
-(property "Pins" "1 PUMP_SW (to R9 at the pump) / 2 GND (return)" (at 78.74 46.99 0) (hide yes) (effects (font (size 1.27 1.27))))
-(property "Cable" "2-wire to the pump switch; R8 and R9 are at the pump end" (at 78.74 46.99 0) (hide yes) (effects (font (size 1.27 1.27))))
-(pin "1" (uuid "4b06525e-d7df-4f8a-a083-d08f71d7d30b"))
-(pin "2" (uuid "3fd07579-3b8c-408c-a5c2-62e9221f80ed"))
-(instances (project "leak_detector" (path "/e45d507e-89de-4df8-84e1-c0d9312b8db6" (reference "J3") (unit 1))))
-	)
-	(symbol (lib_id "Device:R") (at 101.6 41.91 0) (unit 1) (body_style 1) (exclude_from_sim no) (in_bom yes) (on_board yes) (in_pos_files yes) (dnp no) (uuid "66e3b96e-b830-42c8-b56c-3836bff891b7")
-(property "Reference" "R6" (at 104.14 40.64 0) (effects (font (size 1.27 1.27)) (justify left)))
-(property "Value" "1k" (at 104.14 43.18 0) (effects (font (size 1.27 1.27)) (justify left)))
-(property "Footprint" "Resistor_THT:R_Axial_DIN0204_L3.6mm_D1.6mm_P5.08mm_Horizontal" (at 101.6 41.91 0) (hide yes) (effects (font (size 1.27 1.27))))
-(property "Datasheet" "" (at 101.6 41.91 0) (hide yes) (effects (font (size 1.27 1.27))))
-(property "Description" "RES 1K OHM 1% 1/4W AXIAL" (at 101.6 41.91 0) (hide yes) (effects (font (size 1.27 1.27))))
-(property "MPN" "RNMF14FTC1K00" (at 101.6 41.91 0) (hide yes) (effects (font (size 1.27 1.27))))
-(property "Role" "pull-up: 2.5 mA through the closed pump switch" (at 101.6 41.91 0) (hide yes) (effects (font (size 1.27 1.27))))
-(pin "1" (uuid "01700fab-07ae-4a66-9f36-cbabc69018ac"))
-(pin "2" (uuid "44b5eeb7-030d-4015-a4e9-3d225af908f2"))
-(instances (project "leak_detector" (path "/e45d507e-89de-4df8-84e1-c0d9312b8db6" (reference "R6") (unit 1))))
-	)
-	(symbol (lib_id "Device:R") (at 107.95 46.99 90) (unit 1) (body_style 1) (exclude_from_sim no) (in_bom yes) (on_board yes) (in_pos_files yes) (dnp no) (uuid "14b16820-4c84-4ace-859c-97cd58bbc63a")
-(property "Reference" "R7" (at 107.95 44.45 90) (effects (font (size 1.27 1.27))))
-(property "Value" "1k" (at 107.95 49.53 90) (effects (font (size 1.27 1.27))))
-(property "Footprint" "Resistor_THT:R_Axial_DIN0204_L3.6mm_D1.6mm_P5.08mm_Horizontal" (at 107.95 46.99 0) (hide yes) (effects (font (size 1.27 1.27))))
-(property "Datasheet" "" (at 107.95 46.99 0) (hide yes) (effects (font (size 1.27 1.27))))
-(property "Description" "RES 1K OHM 1% 1/4W AXIAL" (at 107.95 46.99 0) (hide yes) (effects (font (size 1.27 1.27))))
-(property "MPN" "RNMF14FTC1K00" (at 107.95 46.99 0) (hide yes) (effects (font (size 1.27 1.27))))
-(property "Role" "series: limits ADC-pin current from ESD/miswire on the pump cable" (at 107.95 46.99 0) (hide yes) (effects (font (size 1.27 1.27))))
-(pin "1" (uuid "b2ac6a7b-ab64-48f3-9c21-511e2c120e5b"))
-(pin "2" (uuid "21b04c92-1464-455b-b285-7f80791af15e"))
-(instances (project "leak_detector" (path "/e45d507e-89de-4df8-84e1-c0d9312b8db6" (reference "R7") (unit 1))))
-	)
-	(symbol (lib_id "Device:C") (at 116.84 50.8 0) (unit 1) (body_style 1) (exclude_from_sim no) (in_bom yes) (on_board yes) (in_pos_files yes) (dnp no) (uuid "5177384e-c3ae-44f6-a091-465f04d9dd01")
-(property "Reference" "C2" (at 119.38 49.53 0) (effects (font (size 1.27 1.27)) (justify left)))
-(property "Value" "10nF" (at 119.38 52.07 0) (effects (font (size 1.27 1.27)) (justify left)))
-(property "Footprint" "Capacitor_THT:C_Disc_D3.8mm_W2.6mm_P2.50mm" (at 116.84 50.8 0) (hide yes) (effects (font (size 1.27 1.27))))
-(property "Datasheet" "" (at 116.84 50.8 0) (hide yes) (effects (font (size 1.27 1.27))))
-(property "Description" "" (at 116.84 50.8 0) (hide yes) (effects (font (size 1.27 1.27))))
-(property "MPN" "Vishay K103K10X7RF53L2 (10 nF 50 V X7R), same as C1" (at 116.84 50.8 0) (hide yes) (effects (font (size 1.27 1.27))))
-(property "Role" "filter on the pump-switch input" (at 116.84 50.8 0) (hide yes) (effects (font (size 1.27 1.27))))
-(pin "1" (uuid "fa3238f5-f255-43dc-bbd9-10c0cdfb7b9a"))
-(pin "2" (uuid "52e18e14-5961-4fd9-aa69-46a2d022fa24"))
-(instances (project "leak_detector" (path "/e45d507e-89de-4df8-84e1-c0d9312b8db6" (reference "C2") (unit 1))))
-	)
-	(symbol (lib_id "power:GND") (at 86.36 52.07 0) (unit 1) (body_style 1) (exclude_from_sim no) (in_bom no) (on_board no) (in_pos_files yes) (dnp no) (uuid "779eb832-8fb3-448d-9f50-4f561f7ff356")
-(property "Reference" "#PWR06" (at 88.9 50.57 0) (hide yes) (effects (font (size 1.27 1.27)) (justify left)))
-(property "Value" "GND" (at 88.9 53.57 0) (effects (font (size 1.27 1.27)) (justify left)))
-(property "Footprint" "" (at 86.36 52.07 0) (hide yes) (effects (font (size 1.27 1.27))))
-(property "Datasheet" "" (at 86.36 52.07 0) (hide yes) (effects (font (size 1.27 1.27))))
-(property "Description" "" (at 86.36 52.07 0) (hide yes) (effects (font (size 1.27 1.27))))
-(pin "1" (uuid "49fe1c1e-bb97-46ee-8d21-584fdd0a5fe5"))
-(instances (project "leak_detector" (path "/e45d507e-89de-4df8-84e1-c0d9312b8db6" (reference "#PWR06") (unit 1))))
-	)
-	(symbol (lib_id "power:GND") (at 116.84 54.61 0) (unit 1) (body_style 1) (exclude_from_sim no) (in_bom no) (on_board no) (in_pos_files yes) (dnp no) (uuid "39cc25ae-f7bf-4984-8c5a-295ba4de9199")
-(property "Reference" "#PWR07" (at 119.38 53.11 0) (hide yes) (effects (font (size 1.27 1.27)) (justify left)))
-(property "Value" "GND" (at 119.38 56.11 0) (effects (font (size 1.27 1.27)) (justify left)))
-(property "Footprint" "" (at 116.84 54.61 0) (hide yes) (effects (font (size 1.27 1.27))))
-(property "Datasheet" "" (at 116.84 54.61 0) (hide yes) (effects (font (size 1.27 1.27))))
-(property "Description" "" (at 116.84 54.61 0) (hide yes) (effects (font (size 1.27 1.27))))
-(pin "1" (uuid "6b0c3659-9f9e-4952-95b6-d171f56de299"))
-(instances (project "leak_detector" (path "/e45d507e-89de-4df8-84e1-c0d9312b8db6" (reference "#PWR07") (unit 1))))
-	)
-	(wire
-		(pts
-			(xy 83.82 46.99) (xy 101.6 46.99)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "5a87807c-4b0d-4ee6-9d09-b093eefd82b2")
-	)
-	(wire
-		(pts
-			(xy 101.6 46.99) (xy 104.14 46.99)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "432a539f-74c2-4087-a5ff-5c49925ddd10")
-	)
-	(wire
-		(pts
-			(xy 83.82 49.53) (xy 86.36 49.53)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "c9f5243c-3c0b-4b35-9ac0-fa7c4efe541f")
-	)
-	(wire
-		(pts
-			(xy 86.36 49.53) (xy 86.36 52.07)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "7d604471-0641-4993-bd2a-0779e86542d9")
-	)
-	(wire
-		(pts
-			(xy 101.6 45.72) (xy 101.6 46.99)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "dfd66f79-1388-407d-a416-ee2376ab4292")
-	)
-	(junction
-		(at 101.6 46.99)
-		(diameter 0)
-		(color 0 0 0 0)
-		(uuid "b9ddd86f-b96c-4bd8-8caa-9818b9b2bf13")
-	)
-	(wire
-		(pts
-			(xy 111.76 46.99) (xy 116.84 46.99)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "1656116b-2773-409f-9233-3709ab953a6a")
-	)
-	(wire
-		(pts
-			(xy 116.84 46.99) (xy 121.92 46.99)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "19bed18a-530a-4890-b1e3-e712e0aa96d0")
-	)
-	(junction
-		(at 116.84 46.99)
-		(diameter 0)
-		(color 0 0 0 0)
-		(uuid "2e7087f7-2676-4e59-a73e-b57ec044d452")
-	)
-	(label "PUMP_SW"
-		(at 87.63 46.99 0)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-			(justify left bottom)
-		)
-		(uuid "48c8e7cc-77da-44eb-9c99-3dab7c224cf5")
-	)
-	(label "PUMP_SENSE"
-		(at 121.92 46.99 0)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-			(justify left bottom)
-		)
-		(uuid "67cd73c0-eda7-40a0-92dd-1c2559a79262")
-	)
-	(label "3V3"
-		(at 101.6 38.1 0)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-			(justify left bottom)
-		)
-		(uuid "3c9879d5-70b4-440f-9f69-3215f79edbf3")
-	)
-	(wire
-		(pts
-			(xy 93.98 73.66) (xy 86.36 73.66)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "df1871c1-ff14-47c3-b841-0cc0c64ae0a9")
-	)
-	(label "PUMP_SENSE"
-		(at 86.36 73.66 180)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-			(justify right bottom)
-		)
-		(uuid "aafde781-b07a-488a-8ebe-ccf0d472eb81")
-	)
-	(wire
-		(pts
-			(xy 134.62 73.66) (xy 137.16 73.66)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "baed719b-0b88-4af1-8c07-5ded75ac7fae")
-	)
-	(label "3V3"
-		(at 137.16 73.66 0)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-			(justify left bottom)
-		)
-		(uuid "08e8e9b9-98e9-4684-abf3-3e8420b2e8b0")
-	)
-	(rectangle
-		(start 40.64 187.96)
-		(end 170.18 236.22)
-		(stroke
-			(width 0.254)
-			(type dash)
-		)
-		(fill
-			(type none)
-		)
-		(uuid "1fd258f5-24f9-4dc2-9c76-67830f363eeb")
-	)
-	(text "AT THE PUMP (off this board): Sauermann Si-1801 high-water switch"
-		(exclude_from_sim no)
-		(at 41.91 189.23 0)
-		(effects
-			(font
-				(size 1.5 1.5)
-			)
-			(justify left top)
-		)
-		(uuid "d0ee7651-dc6b-4b00-8baa-2ef3acb31566")
-	)
-	(text "SW1 is built into the pump: a dry contact, closed at rest, opens at 64 mm of water in the tank.\nThe pump itself starts at 53 mm and stops at 42 mm. Solder R9 and R8 at the pump end of the cable.\nPUMP_SW and GND here are the two cable wires, to J3 pins 1 and 2.\nOn D2: normal 0.82 V, high water 1.66 V, cut cable 3.3 V, shorted cable 0 V.\nBEFORE CONNECTING, pump unplugged: neither wire may have continuity to any pin of its 120 V plug.\nAlert only: this does not connect to the E080."
-		(exclude_from_sim no)
-		(at 43.18 220.98 0)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-			(justify left top)
-		)
-		(uuid "e1337450-8089-4465-abef-6af5ca4c95f9")
-	)
-	(symbol (lib_id "Device:R") (at 66.04 205.74 90) (unit 1) (body_style 1) (exclude_from_sim no) (in_bom yes) (on_board no) (in_pos_files yes) (dnp no) (uuid "f68b0c47-d220-487d-8493-013b7e3511aa")
-(property "Reference" "R9" (at 66.04 203.2 90) (effects (font (size 1.27 1.27))))
-(property "Value" "330" (at 66.04 208.28 90) (effects (font (size 1.27 1.27))))
-(property "Footprint" "" (at 66.04 205.74 0) (hide yes) (effects (font (size 1.27 1.27))))
-(property "Datasheet" "" (at 66.04 205.74 0) (hide yes) (effects (font (size 1.27 1.27))))
-(property "Description" "" (at 66.04 205.74 0) (hide yes) (effects (font (size 1.27 1.27))))
-(property "MPN" "330R 1% or 5%, 1/4 W axial; not confirmed on hand" (at 66.04 205.74 0) (hide yes) (effects (font (size 1.27 1.27))))
-(property "Role" "at the pump, in series: tells a shorted cable (0 V) from a closed switch (0.82 V)" (at 66.04 205.74 0) (hide yes) (effects (font (size 1.27 1.27))))
-(pin "1" (uuid "f87dadc2-b97e-4c12-b635-0a1e71cc7a40"))
-(pin "2" (uuid "4696049b-1169-49bc-8525-a94d1dfa2447"))
-(instances (project "leak_detector" (path "/e45d507e-89de-4df8-84e1-c0d9312b8db6" (reference "R9") (unit 1))))
-	)
-	(symbol (lib_id "Device:R") (at 85.09 213.36 90) (unit 1) (body_style 1) (exclude_from_sim no) (in_bom yes) (on_board no) (in_pos_files yes) (dnp no) (uuid "f75d67e1-4a51-4de0-a572-2a8006e439e7")
-(property "Reference" "R8" (at 85.09 210.82 90) (effects (font (size 1.27 1.27))))
-(property "Value" "680" (at 85.09 215.9 90) (effects (font (size 1.27 1.27))))
-(property "Footprint" "" (at 85.09 213.36 0) (hide yes) (effects (font (size 1.27 1.27))))
-(property "Datasheet" "" (at 85.09 213.36 0) (hide yes) (effects (font (size 1.27 1.27))))
-(property "Description" "" (at 85.09 213.36 0) (hide yes) (effects (font (size 1.27 1.27))))
-(property "MPN" "680R 1% or 5%, 1/4 W axial; not confirmed on hand (two 330R in series also work)" (at 85.09 213.36 0) (hide yes) (effects (font (size 1.27 1.27))))
-(property "Role" "at the pump, across the switch: tells high water (1.66 V) from a cut cable (3.3 V)" (at 85.09 213.36 0) (hide yes) (effects (font (size 1.27 1.27))))
-(pin "1" (uuid "c1c0e5e2-0943-4380-a27c-c4e913bc2476"))
-(pin "2" (uuid "f8ceff65-5782-40cf-9e2f-64a566682064"))
-(instances (project "leak_detector" (path "/e45d507e-89de-4df8-84e1-c0d9312b8db6" (reference "R8") (unit 1))))
-	)
-	(symbol (lib_id "leak_detector:FLOAT_SWITCH_NC") (at 85.09 205.74 0) (unit 1) (body_style 1) (exclude_from_sim no) (in_bom no) (on_board no) (in_pos_files yes) (dnp no) (uuid "b43216f0-943a-4542-b5ff-6644092a0c03")
-(property "Reference" "SW1" (at 85.09 199.39 0) (effects (font (size 1.27 1.27))))
-(property "Value" "Si-1801 HIGH LEVEL (NC)" (at 85.09 201.93 0) (effects (font (size 1.27 1.27))))
-(property "Footprint" "" (at 85.09 205.74 0) (hide yes) (effects (font (size 1.27 1.27))))
-(property "Datasheet" "https://hvacquick.com/catalog_files/Sauermann_SI1801_IOM.pdf" (at 85.09 205.74 0) (hide yes) (effects (font (size 1.27 1.27))))
-(property "Description" "High-level safety switch built into the Sauermann Si-1801 condensate pump" (at 85.09 205.74 0) (hide yes) (effects (font (size 1.27 1.27))))
-(property "Role" "existing pump, not a board part" (at 85.09 205.74 0) (hide yes) (effects (font (size 1.27 1.27))))
-(pin "1" (uuid "84128b83-9438-45e6-b3b1-9a266ea83729"))
-(pin "2" (uuid "f9253332-1503-485d-b870-0bd376953f1e"))
-(instances (project "leak_detector" (path "/e45d507e-89de-4df8-84e1-c0d9312b8db6" (reference "SW1") (unit 1))))
-	)
-	(symbol (lib_id "power:GND") (at 104.14 208.28 0) (unit 1) (body_style 1) (exclude_from_sim no) (in_bom no) (on_board no) (in_pos_files yes) (dnp no) (uuid "0632061c-142d-4cca-a1e1-0f3a064a9ee8")
-(property "Reference" "#PWR08" (at 106.68 206.78 0) (hide yes) (effects (font (size 1.27 1.27)) (justify left)))
-(property "Value" "GND" (at 106.68 209.78 0) (effects (font (size 1.27 1.27)) (justify left)))
-(property "Footprint" "" (at 104.14 208.28 0) (hide yes) (effects (font (size 1.27 1.27))))
-(property "Datasheet" "" (at 104.14 208.28 0) (hide yes) (effects (font (size 1.27 1.27))))
-(property "Description" "" (at 104.14 208.28 0) (hide yes) (effects (font (size 1.27 1.27))))
-(pin "1" (uuid "427d0399-cf79-44d6-9d3d-5e46c26a2117"))
-(instances (project "leak_detector" (path "/e45d507e-89de-4df8-84e1-c0d9312b8db6" (reference "#PWR08") (unit 1))))
-	)
-	(wire
-		(pts
-			(xy 50.8 205.74) (xy 62.23 205.74)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "3beb84dc-2579-4d6a-afbc-8b3b12076531")
-	)
-	(label "PUMP_SW"
-		(at 50.8 205.74 0)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-			(justify left bottom)
-		)
-		(uuid "380b6c70-08d9-4e13-91e6-8e53bfcba059")
-	)
-	(wire
-		(pts
-			(xy 69.85 205.74) (xy 74.93 205.74)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "1c0769ba-2614-4bc4-b6c2-f595db271686")
-	)
-	(wire
-		(pts
-			(xy 74.93 205.74) (xy 80.01 205.74)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "44f21d9b-7aea-45ea-982a-c3b0b8464341")
-	)
-	(junction
-		(at 74.93 205.74)
-		(diameter 0)
-		(color 0 0 0 0)
-		(uuid "1e54cd4e-9572-4587-9ce1-dfe8437f334d")
-	)
-	(wire
-		(pts
-			(xy 74.93 205.74) (xy 74.93 213.36)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "52d40b5c-74cc-4b0c-afd9-43813f6845c6")
-	)
-	(wire
-		(pts
-			(xy 74.93 213.36) (xy 81.28 213.36)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "d92d7cd1-c791-42e2-b943-bc7249098372")
-	)
-	(wire
-		(pts
-			(xy 90.17 205.74) (xy 95.25 205.74)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "755312c8-e69f-4cf5-8ec3-a0a3fa4c3085")
-	)
-	(wire
-		(pts
-			(xy 95.25 205.74) (xy 104.14 205.74)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "337bf012-3665-40a9-81dd-8c433df2f5f0")
-	)
-	(wire
-		(pts
-			(xy 104.14 205.74) (xy 104.14 208.28)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "3020f701-8046-47b7-914b-35b5a9b3fc2b")
-	)
-	(junction
-		(at 95.25 205.74)
-		(diameter 0)
-		(color 0 0 0 0)
-		(uuid "fdeea866-b8da-4f38-a879-0587b0ecf505")
-	)
-	(wire
-		(pts
-			(xy 88.9 213.36) (xy 95.25 213.36)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "8569666e-0735-413a-b3b8-1a1038f58cbd")
-	)
-	(wire
-		(pts
-			(xy 95.25 213.36) (xy 95.25 205.74)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "a4b113b8-55a5-477b-8b7b-33dc2a0ceac9")
 	)
 	(sheet_instances
 		(path "/"

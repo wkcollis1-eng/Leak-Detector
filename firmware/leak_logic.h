@@ -6,8 +6,8 @@
 
 namespace leak {
 
-enum class Reading : uint8_t { DRY, WET, OPEN, STRAY, ADC_FAIL, BAD_LIMITS, SHORT };
-enum class Fault : uint8_t { NONE, OPEN, STRAY, ADC_FAIL, BAD_LIMITS, UNSTABLE, SHORT };   // SHORT: pump switch only
+enum class Reading : uint8_t { DRY, WET, OPEN, STRAY, ADC_FAIL, BAD_LIMITS };
+enum class Fault : uint8_t { NONE, OPEN, STRAY, ADC_FAIL, BAD_LIMITS, UNSTABLE };
 
 // Averages the ADC reads of one driven pulse. ESPHome's adc sample() returns 0 V, not NaN, when a
 // read fails (adc_sensor_esp32.cpp, 2026.12.2), and a few zeros averaged in would drag a wet
@@ -101,7 +101,6 @@ class Monitor {
       case Fault::ADC_FAIL: return this->leak_ ? "Wet, then ADC failed" : "ADC failed";
       case Fault::BAD_LIMITS: return this->leak_ ? "Wet, then bad thresholds" : "Bad thresholds";
       case Fault::UNSTABLE: return this->leak_ ? "Wet, then unstable" : "Unstable reading";
-      case Fault::SHORT: return this->leak_ ? "Wet, then shorted cable" : "Shorted cable";
       case Fault::NONE: break;
     }
     return this->leak_ ? "Wet" : "Dry";
@@ -127,7 +126,6 @@ class Monitor {
         case Reading::STRAY: return Fault::STRAY;
         case Reading::ADC_FAIL: return Fault::ADC_FAIL;
         case Reading::BAD_LIMITS: return Fault::BAD_LIMITS;
-        case Reading::SHORT: return Fault::SHORT;
         default: break;
       }
     }
@@ -144,28 +142,6 @@ class Monitor {
   Fault fault_{Fault::NONE};
 };
 
-// Pump high-water switch (basement node). 3.3 V -> R6 1k -> cable -> R9 330R -> the pump's normally
-// closed contact, with R8 680R across it -> GND. So all four states sit at different voltages:
-//   shorted cable or dead ADC 0 V | contact closed 0.82 V | contact open 1.66 V | cut cable 3.3 V (reads ~2.5)
-// The same Monitor then decides, with "WET" meaning high water and "DRY" meaning normal.
-inline Reading classify_pump(float v) {
-  if (std::isnan(v)) return Reading::ADC_FAIL;
-  if (v < 0.4f) return Reading::SHORT;
-  if (v < 1.2f) return Reading::DRY;
-  if (v < 2.1f) return Reading::WET;
-  return Reading::OPEN;
-}
-
-inline const char *pump_text(const Monitor &m) {
-  if (!m.decided()) return "Starting";
-  switch (m.fault()) {
-    case Fault::OPEN: return m.leak() ? "High water, then cut cable" : "Cut cable";
-    case Fault::SHORT: return m.leak() ? "High water, then shorted cable or ADC failed" : "Shorted cable or ADC failed";
-    case Fault::NONE: return m.leak() ? "High water" : "Normal";
-    default: return m.leak() ? "High water, then unclear reading" : "Unclear reading";
-  }
-}
-
 // Status LED: is it lit in this 100 ms tick (0 to LED_FRAME - 1) of the 2 s frame?
 // An alarm always wins, so a lost connection can never hide a leak or a fault.
 static constexpr uint8_t LED_FRAME = 20;
@@ -175,12 +151,6 @@ inline bool led_on(bool alarm, bool ha_connected, uint8_t tick) {
 }
 
 inline Monitor &monitor() {
-  static Monitor m;
-  return m;
-}
-
-// Never fed, so never in alarm, on a node without leak-pump-switch.yaml.
-inline Monitor &pump_monitor() {
   static Monitor m;
   return m;
 }

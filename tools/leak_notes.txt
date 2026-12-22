@@ -9,28 +9,16 @@ the box is fixed to the floor. (Corrected 2026-12-21: this said "pulled away"
 gives FAULT.)
 
 ALARM (owner, 2026-12-21): bell only, no phone push.
-  1. Pump high-water switch -> THIS NODE, on D2 (owner, 2026-12-22). It warns
-     before the tank overflows. It is not wired to the E080 and does not
-     control it.
-  2. E080 Kasa plug off, on pump high water or floor WET: optional (owner,
-     2026-12-22), in the HA dehumidifier package. Not written, so for now
-     nothing stops the water automatically.
+  1. Floor probe WET -> bell. Nothing stops the water automatically.
+  2. E080 Kasa plug off on floor WET: optional (owner, 2026-12-22), in the
+     HA dehumidifier package. Not written.
 
-PUMP SWITCH (SW1): the pump is a Sauermann Si-1801 (owner). Its high-level
-switch is a normally closed dry contact [S: Sauermann N921/04 p.8-9] that
-opens at 64 mm of water; the pump starts at 53 mm and stops at 42 mm [S:
-same, Fig.4 p.3]. US limit: class 2 circuit, 42 V peak [S: same, p.9]; here
-it sees 3.3 V, 2.5 mA. That the pump's two loose wires are this switch is [I]
-until metered. CHECK FIRST that both are isolated from the 120 V plug.
-R9 and R8 go AT THE PUMP, so every cable fault reads differently. 3.3 V
-through R6 = 1k, loop R to GND [D: 3.3*R/(1000+R)]:
-  shorted cable, dead ADC : 0 V                       -> FAULT
-  normal, contact closed  : 0.82 V  [D: R = 330]
-  high water, contact open: 1.66 V  [D: R = 330+680]  -> PUMP HIGH WATER
-  cut cable               : 3.3 V (ADC tops out ~2.5) -> FAULT
-Limits 0.4 / 1.2 / 2.1 V. With 5 % parts, 3 % supply and 40 mV ADC error the
-two middle states stay within 0.70-0.95 V and 1.49-1.83 V [D; the ADC and
-supply tolerances are [I]].
+NO PUMP SWITCH (owner, 2026-12-22: simpler, more likely right the first
+time). Wired to D2 for part of 2026-12-22 (J3, R6-R9, C2), then removed:
+pump wiring could give node GND a second path to earth beside the probe's
+contact with the concrete, and earth leakage pulls a wet reading toward dry.
+Keep node GND floating: power from a supply whose USB ground is not tied to
+the earth pin.
 
 SENSING (firmware): drive PROBE_DRIVE high ~20 ms every 10 s, read the ADC,
 release. Duty ~0.2 % [D: 20 ms / 10 s] so the anode pin is not eaten by DC
@@ -93,6 +81,6 @@ only the bell reports it. Also a leak at the Navien's own water fittings or reli
 that water runs to the pump. The SDR water meter LeakNow alarm covers the
 pressurised side, more slowly.
 
-Pins: D1 GPIO3 ADC1_CH3 sense, D2 GPIO4 ADC1_CH4 pump switch, D3 GPIO5 drive,
-D10 GPIO10 LED. None is a strapping pin (C3 straps: GPIO2, GPIO8, GPIO9). At
-reset GPIO5 is an input, so the probe is unpowered until firmware runs.
+Pins: D1 GPIO3 ADC1_CH3 sense, D3 GPIO5 drive, D10 GPIO10 LED. None is a
+strapping pin (C3 straps: GPIO2, GPIO8, GPIO9). At reset GPIO5 is an input,
+so the probe is unpowered until firmware runs. D2 (GPIO4, ADC1) is spare.
