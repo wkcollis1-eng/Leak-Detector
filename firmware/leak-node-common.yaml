@@ -21,15 +21,22 @@
 #      with the drive off. Also "Probe Fault"; "Probe State" says which.
 #   4. The power blinks while the floor is wet. "Leak" is unknown (not off) until
 #      there is a verdict, then on again within about 30 s of boot.
-#   5. The node or its Wi-Fi dies. It cannot report that itself: HA has to alert
-#      on `unavailable` (NOT written yet). "Probe Samples" is the counter for the
-#      other case, Wi-Fi up but sampling stopped.
+#   5. The node or its Wi-Fi dies. HA has to alert on `unavailable` (NOT written
+#      yet). With Wi-Fi lost the LED double-blinks; a dead node is dark. "Probe
+#      Samples" is the counter for the other case, Wi-Fi up but sampling stopped.
 #   6. HA is down. The node keeps sampling and the LED still shows the state
 #      (api reboot_timeout 0s).
 #
-# LED: one short blink every 2 s = running, no alarm (including the first ~40 s
-# after boot). 5 Hz flash = Leak or Probe Fault. Steady or dark = not running.
-# It does NOT show a lost Wi-Fi or HA connection.
+# LED, highest priority first (led_on() in leak_logic.h):
+#   5 Hz flash              = Leak or Probe Fault, with or without a connection
+#   two blinks every 2 s    = no alarm, but HA is not connected: a leak would show
+#                             here and nowhere else. Normal while booting.
+#   one blink every 2 s     = no alarm, HA connected. The first ~40 s after boot
+#                             look the same, before the first dry verdict.
+#   steady or dark          = not running
+# Lost Wi-Fi, or HA shutting down, shows at once. HA vanishing without closing the
+# link (power cut) takes up to 150 s [D: api keepalive 60 s + 90 s grace, ESPHome
+# 2026.12.2]. An open `esphome logs` session counts as HA: it subscribes to states.
 # =============================================================================
 
 substitutions:
@@ -289,9 +296,11 @@ interval:
     then:
       - lambda: |-
           static uint8_t tick = 0;
-          tick = (tick + 1) % 20;               // 2 s frame
-          const bool on = leak::monitor().alarm() ? (tick % 2) == 0 : tick == 0;
-          if (on) {
+          tick = (tick + 1) % leak::LED_FRAME;
+          // Wi-Fi is checked too: the API can hold a dead link open for up to 150 s.
+          const bool ha_connected =
+              network::is_connected() && api::global_api_server->is_connected_with_state_subscription();
+          if (leak::led_on(leak::monitor().alarm(), ha_connected, tick)) {
             id(status_led_out).turn_on();
           } else {
             id(status_led_out).turn_off();

@@ -88,7 +88,7 @@ bell, so stopping the water has to be automatic.
 - **Why 300k:** at 100 kΩ (until 2026-12-21) dry read 1.63 V and the probe saw water below about 170 kΩ at WET > 2.0 V [D], a narrow window for near-pure dehumidifier water. 1 MΩ (commit 7094e9d) would see about 810 kΩ at WET > 0.6 V [D], but it is closer to a false alarm on damp concrete, and its dry reading of 0.30 V is close to an open cable's. If distilled water does not read WET, fit one RNMF14FTC1M00 as R5 and use WET > 0.6 V, OPEN < 0.15 V [I].
 - **Electrodes (owner, 2026-12-21):** four M8 bolts from one batch, heads down through the probe box floor, heads touching the concrete, on a 20 mm square. Going clockwise they are E1, E2, E3, E4, so the diagonal pairs are the same side: E1+E3 = PROBE_A, E2+E4 = PROBE_B.
 - **Why four bolts:** estimated water resistance about 28 kΩ [D: ρ/(2πt) × ln(20/(7√2)), on [I] inputs ρ ≈ 50 kΩ·cm and a 2 mm film], against about 94 kΩ for two bolts at 25 mm on the same inputs. Bolts of two different metals would form a cell and offset the reading.
-- **Status LED (owner, 2026-12-21):** LED1 on D10 through R4. Heartbeat at idle, fast flash on FAULT or WET. A steady or dark LED means the firmware is not running. This replaces the piezo buzzer (BZ1 and its 1k R4 are gone).
+- **Status LED (owner, 2026-12-21):** LED1 on D10 through R4. One blink every 2 s at idle, two blinks every 2 s when Home Assistant is not connected, fast flash on FAULT or WET. The fast flash always wins. A steady or dark LED means the firmware is not running. This replaces the piezo buzzer (BZ1 and its 1k R4 are gone).
 - **R4 = 47 Ω, for the brightest the LED's ratings allow:** the LTL-4231N is rated 30 mA DC and its brightness rises linearly up to that [S: Lite-On BNS-OD-C131/A4 p.2, Fig.4 p.4]. R4 alone keeps the worst case at 26.6 mA [D: (3.3 − 2.05)/47; VF 2.05 V is [I]]. Typical is about 15 mA at the C3's default 20 mA pad drive, or 19 mA with `drive_strength: 40mA` [I: pin resistance].
 
 ## Firmware (0.1-draft, 2026-12-21, unflashed)
@@ -108,7 +108,7 @@ Three nodes are planned (owner, 2026-12-21): basement, washing machine, under th
 - **After a reboot, Leak is unknown, not off,** until there is a verdict: about 20 s if wet, 40 s if dry [D].
 - **A dead ADC may be labelled "Open cable":** ESPHome returns 0 V for a failed read, and an open cable reads 0 V as well. Either way it is a fault.
 - **Stray-voltage limit 0.5 V is [I]:** watch Probe Rest Voltage on the installed cable.
-- **LED:** driven with `drive_strength: 40mA`; see R4 above.
+- **LED:** driven with `drive_strength: 40mA`; see R4 above. The double blink starts at once when Wi-Fi drops or Home Assistant shuts down, and within 150 s when Home Assistant loses power [D: 60 s API keepalive + 90 s grace, ESPHome 2026.12.2]. It is normal while the node boots. An open `esphome logs` session counts as Home Assistant.
 
 To install a node: copy its file, `leak-node-common.yaml` and `leak_logic.h` into the ESPHome config folder, and add its key (`api_key_leak_basement_node`, `api_key_leak_washer_node` or `api_key_leak_kitchen_node`) to `secrets.yaml`. The first flash is over USB.
 

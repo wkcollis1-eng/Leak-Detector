@@ -23,6 +23,14 @@ static float volts(float water_k, float r5_k = 300.0f) {
   return v > 2.5f ? 2.5f : v;   // the ADC tops out near here
 }
 
+// One 2 s LED frame as text, '#' = lit.
+static const char *led(bool alarm, bool ha_connected) {
+  static char s[leak::LED_FRAME + 1];
+  for (uint8_t t = 0; t < leak::LED_FRAME; t++) s[t] = leak::led_on(alarm, ha_connected, t) ? '#' : '.';
+  s[leak::LED_FRAME] = 0;
+  return s;
+}
+
 int main() {
   // --- classify ---
   CHECK(cls(0, 0.821f) == D);
@@ -79,6 +87,12 @@ int main() {
   { Monitor m; for (int i = 0; i < 12; i++) m.add(i % 3 == 2 ? W : D); CHECK(!m.decided());
     for (int i = 0; i < 36; i++) m.add(i % 3 == 2 ? W : D); CHECK(m.fault() == Fault::UNSTABLE);
     feed(m, D, 5); CHECK(!m.alarm()); }
+
+  // --- status LED: three patterns, and an alarm looks the same with or without HA ---
+  CHECK(!strcmp(led(false, true), "#..................."));
+  CHECK(!strcmp(led(false, false), "#..#................"));
+  CHECK(!strcmp(led(true, true), "#.#.#.#.#.#.#.#.#.#."));
+  CHECK(!strcmp(led(true, false), "#.#.#.#.#.#.#.#.#.#."));
 
   // --- every sequence of 8 readings (D, W, O): the two promises that matter ---
   int seqs = 0;

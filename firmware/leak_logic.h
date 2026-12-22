@@ -142,6 +142,14 @@ class Monitor {
   Fault fault_{Fault::NONE};
 };
 
+// Status LED: is it lit in this 100 ms tick (0 to LED_FRAME - 1) of the 2 s frame?
+// An alarm always wins, so a lost connection can never hide a leak or a fault.
+static constexpr uint8_t LED_FRAME = 20;
+inline bool led_on(bool alarm, bool ha_connected, uint8_t tick) {
+  if (alarm) return tick % 2 == 0;                 // 5 Hz flash
+  return tick == 0 || (!ha_connected && tick == 3);  // one blink, or two when HA is not connected
+}
+
 inline Monitor &monitor() {
   static Monitor m;
   return m;
