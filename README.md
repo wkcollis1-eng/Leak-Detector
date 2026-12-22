@@ -119,10 +119,10 @@ Not written yet, all on the Home Assistant side: the bell for Leak and Probe Fau
 | ref | value | part | source |
 |---|---|---|---|
 | U1 | XIAO ESP32-C3 | Seeed 113991054 | bought; socketed on the PCB |
-| R1, R2 | 1k | CF14JT1K00 (carbon film, 6.3 mm body) | bought |
+| R1, R2 | 1k | RNMF14FTC1K00 (metal film, DIN0204 footprint) | **buy** two per board (owner, 2026-12-21; the CF14JT1K00 listed until 2026-12-21 was bought, but its 6.3 mm body is too long for the 5.08 mm pitch) |
 | R3 | 100k | RNMF14FTC100K | on hand (owner), count not confirmed |
 | R5 | 300k 1 % | any axial with a body up to 6.3 mm | **buy** (not known to be on hand). Three 100k in series is the same value electrically, but the board has one position |
-| R4 | 47 Ω | CF14JT47R0 | **not on hand: buy** (availability not checked) |
+| R4 | 47 Ω | RNMF14FTC47R0 (metal film, DIN0204 footprint) | **not on hand: buy** (availability not checked) |
 | C1 | 10 nF | Vishay K103K10X7RF53L2 | bought |
 | J1 | 2-pos 2.54 mm | GCT TBC05-02-1-G-G | **buy** (owner, 2026-12-21) |
 | E1–E4 | M8 bolt | owner's stock, one batch | on hand (owner), count of four not confirmed; two nuts each, long enough for floor, washer, nut, PCB, ring, nut |
@@ -178,7 +178,7 @@ After installation, repeat the water test on a schedule.
 - **Bench check, bolts and nuts fitted, probe dry:** about 300 kΩ between the two cable rings. Without the bolts it reads open, as designed.
 - **Standoff height:** TBD (owner).
 - **J1:** the GCT TBC05-02-1-G-G is to buy.
-- **R4 and R5:** 47 Ω and 300 kΩ are to buy.
+- **R1, R2, R4 and R5:** 1k (two), 47 Ω and 300 kΩ are to buy.
 - **LED1:** the Würth 151031VS04000 green 3 mm is also in the purchase history; if that is the one fitted, R4 must be re-checked against its datasheet.
 - **Probe position:** adjacent to the pump (owner, 2026-12-21). Pour a little water by the pump to see which side it runs to, and put the probe there.
 - **Not covered:** a leak at the Navien's own water fittings, unless the water runs to the pump.
