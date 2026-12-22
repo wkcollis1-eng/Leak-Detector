@@ -28,7 +28,8 @@
 #      (api reboot_timeout 0s).
 #
 # LED, highest priority first (led_on() in leak_logic.h):
-#   5 Hz flash              = Leak or Probe Fault, with or without a connection
+#   5 Hz flash              = Leak or Probe Fault, with or without a connection. On the
+#                             basement node also Pump High Water or Pump Switch Fault
 #   two blinks every 2 s    = no alarm, but HA is not connected: a leak would show
 #                             here and nowhere else. Normal while booting.
 #   one blink every 2 s     = no alarm, HA connected. The first ~40 s after boot
@@ -300,7 +301,8 @@ interval:
           // Wi-Fi is checked too: the API can hold a dead link open for up to 150 s.
           const bool ha_connected =
               network::is_connected() && api::global_api_server->is_connected_with_state_subscription();
-          if (leak::led_on(leak::monitor().alarm(), ha_connected, tick)) {
+          const bool alarm = leak::monitor().alarm() || leak::pump_monitor().alarm();
+          if (leak::led_on(alarm, ha_connected, tick)) {
             id(status_led_out).turn_on();
           } else {
             id(status_led_out).turn_off();

@@ -8,6 +8,7 @@ reads a four-bolt probe on the floor through ~4 ft of 2-wire 24 AWG cable.
 "working" means at that moment:
 
 - **Floor gets wet:** alarm within about a minute.
+- **Pump tank gets too high:** alarm in 20 to 30 s, before the tank overflows (basement node, added 2026-12-22).
 - **Node dies:** HA alerts after 5 minutes `unavailable`.
 - **Cable is cut or unplugged, or a bolt nut works loose enough to lose contact:** reported as FAULT, never as "dry".
 - **Not detectable:** a probe that is moved or lifted off the floor reads "dry", because R5 travels
@@ -17,24 +18,19 @@ reads a four-bolt probe on the floor through ~4 ft of 2-wire 24 AWG cable.
 ## Layers of protection
 
 The WET alarm is **bell only**, no phone push (owner, 2026-12-21). With nobody home, nobody sees the
-bell, so stopping the water has to be automatic.
+bell. **Nothing stops the water automatically yet:** the E080 plug-off below is optional and not written.
 
 | layer | catches | needs HA? | status |
 |---|---|---|---|
-| Sauermann Si-1801 pump's own high-water switch, wired to the E080's float-switch terminals | pump failed, before it overflows | no | **under reconsideration**, not wired; meter test first, see below |
+| The Sauermann Si-1801 pump's own high-water switch → this node → alert | pump failed, before it overflows | yes | on the schematic and in the firmware (2026-12-22), **not on the PCB yet** |
 | Floor probe → bell | overflow, cracked tank, loose hose | yes | Rev 1, unbuilt |
-| Floor probe WET → E080 plug off | the same, if the switch missed it | yes | not written |
+| Pump high water or floor WET → E080 Kasa plug off | the E080's share of the water | yes | optional (owner, 2026-12-22), not written |
 
-- **Pump switch:** the pump is a Sauermann Si-1801 (owner). Its switch was ruled out and is now being reconsidered (owner, 2026-12-22).
-  - **What the manual says:** a high-level dry contact, supplied normally closed [S: Sauermann N921/04, p.8 and p.9]. It opens at 64 mm of water in the tank; the pump itself starts at 53 mm and stops at 42 mm [S: same, Fig. 4 p.3].
-  - **Rating (US):** class 2 circuits only, 42 V peak at most [S: same, p.9].
-  - **Not proven on this unit:** the pump has two unconnected wires (owner, 2026-12-21). That they are this switch is [I] until the meter test under "Open". The switch can also be re-wired as normally open [S: same, Fig. 11 p.6], which would be the wrong way round here.
-- **E080 terminals:** the E080 manual says to remove the factory jumper between the FLOAT SWITCH terminals and wire a normally closed float switch, or a condensate pump's overflow switch, in its place [S: Aprilaire 10015109, p.9; a later edition, 10016378, says the same on p.12]. An open contact shows fault E7, which clears by itself [S: 10015109, p.25], and stops the compressor while the blower can keep running [S: same, p.26]. A broken wire opens the loop too, so it also stops the compressor [D].
-- **Voltage on those terminals:** neither edition gives it. Measure it before connecting the pump switch, because of the 42 V limit.
-- **No PCB change:** the switch goes to the E080, not to the XIAO. The node schematic shows it as SW1 and J3, both off-board parts.
-- **E080 plug off:** this has to be an interlock inside Home Assistant's dehumidifier package. A separate automation would be undone, because the package's local-control hold turns the plug back on.
+- **Pump switch:** wired to this node, for the alert (owner, 2026-12-22). Details in "The pump switch" below.
+- **The E080 is not wired to the pump** (owner, 2026-12-22). Its float-switch terminals are not used, so leave their factory jumper in place.
+- **E080 plug off:** this has to be an interlock inside Home Assistant's dehumidifier package. A separate automation would be undone, because the package's local-control hold turns the plug back on. It should stay off until reset by hand: both alarms clear by themselves, and that would restart the E080 into a pump that has failed.
 
-**Known limit:** nothing here stops the Navien, which drains to the same pump. If the pump fails while the house is empty, Navien condensate can overflow, and only the bell reports it.
+**Known limit:** nothing here stops the Navien, which drains to the same pump. If the pump fails while the house is empty, Navien condensate can overflow, and only the alerts report it.
 
 ## Files
 
@@ -50,14 +46,16 @@ bell, so stopping the water has to be automatic.
 | `tools/leak_notes.txt` | the design notes, the same text as printed on the sheet |
 | `firmware/leak-node-common.yaml` | ESPHome firmware shared by all the leak nodes |
 | `firmware/leak-basement-node.yaml`, `leak-washer-node.yaml`, `leak-kitchen-node.yaml` | one small file per node: names and its own API key |
-| `firmware/leak_logic.h` | the wet / dry / fault decision |
+| `firmware/leak-pump-switch.yaml` | the pump's high-water switch, included by the basement node only |
+| `firmware/leak_logic.h` | the wet / dry / fault decision, and the same for the pump switch |
 | `firmware/test/test_leak_logic.cpp` | runs `leak_logic.h` on the PC; exit 0 only if every check passes |
 | `tools/netcheck.py` | checks an exported netlist against the intended nets: the node board, or the probe board with `--probe`; exit 0 only on an exact match |
 
 ## The PCB (owner's layout, 2026-12-21)
 
 - **Size:** 18.02 × 23.14 mm, 2 layers, GND poured on both [M: Edge.Cuts, KiCad 10.0.8].
-- **On this board:** U1 (socketed XIAO), R1–R4, C1, J1, and LED1's socket. E1–E4 and R5 are on the probe board, so this schematic draws them as off-board parts. J2 in the schematic is the cable's pair of ring terminals, not a board part. SW1 (the pump's switch) and J3 (the E080's terminals) are not board parts either.
+- **On this board:** U1 (socketed XIAO), R1–R4, C1, J1, and LED1's socket. E1–E4 and R5 are on the probe board, so this schematic draws them as off-board parts. J2 in the schematic is the cable's pair of ring terminals, not a board part. SW1, R8 and R9 are at the pump.
+- **Behind the schematic since 2026-12-22:** J3, R6, R7 and C2 (the pump-switch input) are not on this layout yet. In KiCad, run Update PCB from Schematic, then place and route them. J3 is the same part and footprint as J1. The size above and the cost below are for the board without them.
 - **J1 = GCT TBC05-02-1-G-G** (2.54 mm, to buy) on KiCad's `TerminalBlock_TE_282834-2` footprint. Pin 1 = PROBE_B (sense side, via R2), pin 2 = PROBE_A (drive side, via R1). The two sides of the probe are interchangeable, so the order only matters for the label.
 - **Mounting:** H1, one 3.5 mm NPTH under U1's centre (`WKC:MountingHole_3.5mm__M3_Screw`), in the schematic since 2026-12-21. It takes a **nylon M3 screw and a nylon standoff**; the standoff height is TBD (owner). The board has to be screwed down before the XIAO is plugged in, because the XIAO covers the hole.
 - **LED1:** plugs into a 1×02 2.54 mm female socket soldered to the board. The LED overlaps only that socket (owner). Its 3D model reaching past the board edge is not a problem.
@@ -92,8 +90,26 @@ bell, so stopping the water has to be automatic.
 - **Why 300k:** at 100 kΩ (until 2026-12-21) dry read 1.63 V and the probe saw water below about 170 kΩ at WET > 2.0 V [D], a narrow window for near-pure dehumidifier water. 1 MΩ (commit 7094e9d) would see about 810 kΩ at WET > 0.6 V [D], but it is closer to a false alarm on damp concrete, and its dry reading of 0.30 V is close to an open cable's. If distilled water does not read WET, fit one RNMF14FTC1M00 as R5 and use WET > 0.6 V, OPEN < 0.15 V [I].
 - **Electrodes (owner, 2026-12-21):** four M8 bolts from one batch, heads down through the probe box floor, heads touching the concrete, on a 20 mm square. Going clockwise they are E1, E2, E3, E4, so the diagonal pairs are the same side: E1+E3 = PROBE_A, E2+E4 = PROBE_B.
 - **Why four bolts:** estimated water resistance about 28 kΩ [D: ρ/(2πt) × ln(20/(7√2)), on [I] inputs ρ ≈ 50 kΩ·cm and a 2 mm film], against about 94 kΩ for two bolts at 25 mm on the same inputs. Bolts of two different metals would form a cell and offset the reading.
-- **Status LED (owner, 2026-12-21):** LED1 on D10 through R4. One blink every 2 s at idle, two blinks every 2 s when Home Assistant is not connected, fast flash on FAULT or WET. The fast flash always wins. A steady or dark LED means the firmware is not running. This replaces the piezo buzzer (BZ1 and its 1k R4 are gone).
+- **Status LED (owner, 2026-12-21):** LED1 on D10 through R4. One blink every 2 s at idle, two blinks every 2 s when Home Assistant is not connected, fast flash on FAULT or WET, or on either pump-switch alarm. The fast flash always wins. A steady or dark LED means the firmware is not running. This replaces the piezo buzzer (BZ1 and its 1k R4 are gone).
 - **R4 = 47 Ω, for the brightest the LED's ratings allow:** the LTL-4231N is rated 30 mA DC and its brightness rises linearly up to that [S: Lite-On BNS-OD-C131/A4 p.2, Fig.4 p.4]. R4 alone keeps the worst case at 26.6 mA [D: (3.3 − 2.05)/47; VF 2.05 V is [I]]. Typical is about 15 mA at the C3's default 20 mA pad drive, or 19 mA with `drive_strength: 40mA` [I: pin resistance].
+
+## The pump switch (basement node, 2026-12-22)
+
+- **What it is:** the pump is a Sauermann Si-1801 (owner). It has a high-level dry contact, supplied normally closed [S: Sauermann N921/04, p.8 and p.9]. It opens at 64 mm of water in the tank; the pump itself starts at 53 mm and stops at 42 mm [S: same, Fig. 4 p.3]. So it trips 11 mm after the pump should have started [D].
+- **Not proven on this unit:** the pump has two unconnected wires (owner, 2026-12-21). That they are this switch is [I] until the meter test under "Open".
+- **Isolation comes first:** these wires now go to the XIAO. With the pump unplugged, neither may have continuity to any pin of its 120 V plug. Sauermann limits the US contact to class 2 circuits, 42 V peak [S: same, p.9]; here it sees 3.3 V and 2.5 mA [D: 3.3/1330].
+- **Circuit:** 3V3 → R6 1k → J3 pin 1 → cable → R9 330 Ω → contact, with R8 680 Ω across it → J3 pin 2 → GND. D2 (GPIO4, ADC1) reads J3 pin 1 through R7 1k, with C2 10 nF. **R8 and R9 go at the pump end of the cable:** that is what lets a cut or shorted cable be told from the switch.
+
+| state | loop to GND | D2 [D: 3.3 × R/(1000 + R)] | reported as |
+|---|---|---|---|
+| cable shorted, or the ADC has failed | 0 Ω | 0 V | Pump Switch Fault |
+| normal, contact closed | 330 Ω | 0.82 V | normal |
+| high water, contact open | 1010 Ω | 1.66 V | **Pump High Water** |
+| cable cut or unplugged | open | 3.3 V (the ADC tops out near 2.5 V) | Pump Switch Fault |
+
+- **Limits:** 0.4, 1.2 and 2.1 V, fixed in `leak_logic.h`. With 5 % resistors, 3 % on the 3.3 V supply and 40 mV of ADC error, normal stays within 0.70 to 0.95 V and high water within 1.49 to 1.83 V [D; the supply and ADC errors are [I]].
+- **What it cannot see:** a float that is stuck down reads normal. Only the fill test catches that, so repeat it with the floor probe's water test.
+- **Uses the spare channel:** D2 was kept for a second floor probe on the same node. That is no longer possible on the basement node.
 
 ## Firmware (0.1-draft, 2026-12-21, unflashed)
 
@@ -102,6 +118,9 @@ Three nodes are planned (owner, 2026-12-21): basement, washing machine, under th
 | entity | meaning |
 |---|---|
 | Leak | on at the third wet sample of the last five, 20 to 30 s after the probe gets wet [D: 10 s samples]; off after five dry samples in a row |
+| Pump High Water (basement) | the pump's switch has opened: same timing as Leak, on in 20 to 30 s, off after five normal samples in a row |
+| Pump Switch Fault (basement) | cable cut or shorted, ADC failure, or no clear reading for 5 min |
+| Pump Switch State, Pump Switch Voltage (basement) | the same in words, and the reading behind it |
 | Probe Fault | open cable, stray voltage, ADC failure, bad thresholds, or no clear reading for 5 min |
 | Probe State | the same in words, for example "Wet, then open cable" |
 | Probe Voltage, Probe Rest Voltage | the reading with the drive on and off; use these for the teaspoon tests and the dry log |
@@ -114,9 +133,9 @@ Three nodes are planned (owner, 2026-12-21): basement, washing machine, under th
 - **Stray-voltage limit 0.5 V is [I]:** watch Probe Rest Voltage on the installed cable.
 - **LED:** driven with `drive_strength: 40mA`; see R4 above. The double blink starts at once when Wi-Fi drops or Home Assistant shuts down, and within 150 s when Home Assistant loses power [D: 60 s API keepalive + 90 s grace, ESPHome 2026.12.2]. It is normal while the node boots. An open `esphome logs` session counts as Home Assistant.
 
-To install a node: copy its file, `leak-node-common.yaml` and `leak_logic.h` into the ESPHome config folder, and add its key (`api_key_leak_basement_node`, `api_key_leak_washer_node` or `api_key_leak_kitchen_node`) to `secrets.yaml`. The first flash is over USB.
+To install a node: copy its file, `leak-node-common.yaml` and `leak_logic.h` (and `leak-pump-switch.yaml` for the basement node) into the ESPHome config folder, and add its key (`api_key_leak_basement_node`, `api_key_leak_washer_node` or `api_key_leak_kitchen_node`) to `secrets.yaml`. The first flash is over USB.
 
-Not written yet, all on the Home Assistant side: the bell for Leak and Probe Fault, the alert after 5 min `unavailable`, the stale-sample alert, and the E080 plug-off interlock.
+Not written yet, all on the Home Assistant side: the alerts for Pump High Water and Pump Switch Fault, the bell for Leak and Probe Fault, the alert after 5 min `unavailable`, the stale-sample alert, and the optional E080 plug-off interlock.
 
 ## Parts (re-picked 2026-12-21 from the owner's DigiKey purchase history; counts not confirmed)
 
@@ -133,6 +152,12 @@ Not written yet, all on the Home Assistant side: the bell for Leak and Probe Fau
 | J2 | 2 ring terminals for an M8 (5/16 in) stud | for the 24 AWG cable, one on E1 and one on E2 | not confirmed on hand; many M8 rings start at 22 AWG, so check the barrel size |
 | LED1 | green 3 mm | Lite-On LTL-4231N | bought |
 | LED1 socket | 1×02 2.54 mm female | not named | on the PCB, not in the schematic |
+| J3 | 2-pos 2.54 mm | GCT TBC05-02-1-G-G, as J1 | **buy**, basement node only |
+| R6, R7 | 1k | RNMF14FTC1K00, as R1 | **buy** two, basement node only |
+| C2 | 10 nF | Vishay K103K10X7RF53L2, as C1 | bought, count not confirmed; basement node only |
+| R8 | 680 Ω | any 1/4 W axial, 5 % or better | at the pump; not confirmed on hand. Two 330 Ω in series also work |
+| R9 | 330 Ω | any 1/4 W axial, 5 % or better | at the pump; not confirmed on hand |
+| SW1 | normally closed | the switch inside the Sauermann Si-1801 pump | existing |
 | H1 | M3 NPTH | nylon M3 screw + nylon standoff, height TBD | owner, 2026-12-21; screw and standoff not in the BOM (H1 is `in_bom no`) |
 
 History: R4 was 100 Ω in 7094e9d and 1k in 9da1be0 (both for a piezo buzzer, since removed). J2 was a 1×02 2.54 mm header until the M8 bolts replaced it; it now stands for the cable's ring terminals. The end of line was three 100k (R5–R7) for part of 2026-12-21. J1 was a Phoenix 5442756 (3.81 mm) until the PCB went to 2.54 mm (owner, 2026-12-21).
@@ -153,7 +178,12 @@ History: R4 was 100 Ω in 7094e9d and 1k in 9da1be0 (both for a piezo buzzer, si
   - deleting the E1–E3 trace → DRC reports 1 unconnected item
   - a via joining E3's top and bottom pads → DRC reports `shorting_items`
 
-**Re-checked 2026-12-22, after SW1 and J3 were added to the node schematic (KiCad 10.0.9):** netcheck → 17 nets, 0 mismatches, the same nets as before. ERC → 0 violations, apart from 2 warnings that the owner's `WKC` footprint library was not on that machine. DRC → 0 unconnected, 0 parity issues, 9 warnings (5 silkscreen at the edge, 2 footprints edited from the library, 2 for the missing `WKC` library). The PCB file is unchanged.
+**Re-checked 2026-12-22, with the pump switch added (KiCad 10.0.9, ESPHome 2026.12.2):**
+
+- **Netcheck:** node board 18 nets, 0 mismatches. Swapping J3's pins in the netlist → 2 mismatches.
+- **ERC:** 0 violations, apart from 2 warnings that the owner's `WKC` footprint library was not on that machine.
+- **DRC:** 0 unconnected, but **6 schematic parity issues, expected until the PCB is updated:** J3, R6, R7 and C2 missing, and U1's 3V3 and D2 pads not yet on their nets.
+- **Firmware:** the logic test passes, 80 checks and 6561 sequences. Moving the 1.2 V limit to 1.8 V in a scratch copy → 10 failures. The basement and washer nodes compile; the kitchen node's configuration is valid.
 
 **Not verified:** the PCB is not built or ordered, and the firmware has compiled but has never run on hardware. The parts are checked against purchase history only, not a count of what is in the drawer.
 
@@ -169,15 +199,17 @@ Run on the breadboard before ordering the PCB, and again on the installed unit.
 | USB power pulled | HA alert after 5 min `unavailable` |
 | sampling stopped, Wi-Fi still up | stale-reading alert (the counter is Probe Samples; the HA alert is not written) |
 | HA restarted while wet | alarm still raised |
-| pump's high-water float raised, E080 running | compressor stops and the E080 shows E7 (only if the pump switch is fitted) |
+| pump unplugged, tank filled past 64 mm (or its float raised by hand) | Pump High Water within 30 s, floor still dry |
+| pump-switch cable cut or unplugged | Pump Switch Fault, not Pump High Water |
+| pump-switch cable shorted | Pump Switch Fault |
 | dry floor | silence |
 
 After installation, repeat the water test on a schedule.
 
 ## Open
 
-- **Pump switch (Sauermann Si-1801):** with the pump unplugged, check that neither of its two loose wires has continuity to any pin of the pump's plug. Then measure across the two wires with the float at rest and raised. It must read closed at rest and open when raised. Anything else means they are not this switch, or it was re-wired as normally open.
-- **E080:** unplug it, find the FLOAT SWITCH terminals and take the jumper off. Then plug it in and measure the voltage between the two terminals. It must be under 42 V peak, which is 29.7 V on a meter's AC range [D: 42/√2] or 42 V on DC. Unplug it again before wiring.
+- **Pump switch (Sauermann Si-1801), before connecting it:** with the pump unplugged, check that neither of its two loose wires has continuity to any pin of the pump's plug. Then measure across the two wires with the float at rest and raised. It must read closed at rest and open when raised. If it is the other way round, it was re-wired as normally open [S: Sauermann N921/04, Fig. 11 p.6]; if neither, the wires are not this switch.
+- **PCB:** add J3, R6, R7 and C2 before ordering.
 - **Firmware thresholds:** 1.1 V and 0.4 V are starting values. Set the real ones from the teaspoon tests and the dry log.
 - **J1 fit:** check the GCT part's pins against the footprint's 1.1 mm holes before ordering.
 

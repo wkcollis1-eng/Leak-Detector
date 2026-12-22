@@ -1,0 +1,90 @@
+# =============================================================================
+# PUMP HIGH-WATER SWITCH  -  basement leak node only
+# -----------------------------------------------------------------------------
+# UNFLASHED: compiled and logic-tested only. Included by leak-basement-node.yaml.
+#
+# The Sauermann Si-1801 pump's own high-level switch, on J3. It opens at 64 mm of
+# water in the tank, 11 mm above the level where the pump should have started, so
+# it warns before the tank overflows. Alert only: it does not control the E080.
+#
+# 3V3 -> R6 1k -> cable -> R9 330R -> normally closed contact (R8 680R across it)
+# -> GND, read on D2 = GPIO4 (ADC1_CH4) through R7 1k. R8 and R9 are at the pump.
+#   0 V     shorted cable or dead ADC   Pump Switch Fault
+#   0.82 V  contact closed              normal
+#   1.66 V  contact open                Pump High Water
+#   3.3 V   cut cable (reads ~2.5 V)    Pump Switch Fault
+# The limits (0.4 / 1.2 / 2.1 V) are in classify_pump() in leak_logic.h. They come
+# from fixed resistors, so unlike the probe's they are not set from HA.
+#
+# Same rule as the probe: on at the third high sample of the last five (20 to 30 s),
+# off after five normal samples in a row, and a fault never clears a high-water alarm.
+# =============================================================================
+
+sensor:
+  - platform: adc
+    id: pump_adc
+    pin: GPIO4           # D2, ADC1: usable with Wi-Fi on
+    attenuation: 12db
+    update_interval: never
+    internal: true
+  - platform: template
+    id: pump_switch_voltage
+    name: "Pump Switch Voltage"
+    unit_of_measurement: V
+    device_class: voltage
+    state_class: measurement
+    accuracy_decimals: 3
+    entity_category: diagnostic
+    update_interval: never
+    filters:
+      - or:
+          - throttle: 59s
+          - delta: 0.03
+
+binary_sensor:
+  - platform: template
+    id: pump_high_water
+    name: "Pump High Water"
+    device_class: problem
+  - platform: template
+    id: pump_switch_fault
+    name: "Pump Switch Fault"
+    device_class: problem
+
+text_sensor:
+  - platform: template
+    id: pump_switch_state
+    name: "Pump Switch State"
+    icon: mdi:pump
+    entity_category: diagnostic
+    update_interval: never
+
+interval:
+  - interval: 10s
+    then:
+      - lambda: |-
+          // One 60 Hz cycle, so hum from the pump and its cord averages out.
+          leak::PulseMean mean;                 // drops failed reads; see leak_logic.h
+          const uint32_t t0 = micros();
+          while (micros() - t0 < 16667) {
+            mean.add(id(pump_adc).sample());
+            delay(1);
+          }
+          const float v = mean.mean();
+          id(pump_switch_voltage).publish_state(v);
+
+          auto &m = leak::pump_monitor();
+          m.add(leak::classify_pump(v));
+          if (!m.decided()) return;             // entities stay unknown until the first verdict
+
+          const char *text = leak::pump_text(m);
+          if (id(pump_switch_state).state != text) {
+            if (m.alarm()) {
+              ESP_LOGW("pump", "%s (%.3f V)", text, v);
+            } else {
+              ESP_LOGI("pump", "%s (%.3f V)", text, v);
+            }
+            id(pump_switch_state).publish_state(text);
+          }
+          if (m.leak_known()) id(pump_high_water).publish_state(m.leak());
+          id(pump_switch_fault).publish_state(m.fault() != leak::Fault::NONE);

@@ -4,6 +4,7 @@
 #include "../leak_logic.h"
 #include <cstdio>
 #include <cstring>
+#include <initializer_list>
 
 using leak::Fault;
 using leak::Monitor;
@@ -87,6 +88,27 @@ int main() {
   { Monitor m; for (int i = 0; i < 12; i++) m.add(i % 3 == 2 ? W : D); CHECK(!m.decided());
     for (int i = 0; i < 36; i++) m.add(i % 3 == 2 ? W : D); CHECK(m.fault() == Fault::UNSTABLE);
     feed(m, D, 5); CHECK(!m.alarm()); }
+
+  // --- pump switch: 3.3 V, R6 = 1k, loop = R9 330 + (R8 680 when the contact is open) ---
+  { auto pv = [](float loop) { const float v = 3.3f * loop / (1000.0f + loop); return v > 2.5f ? 2.5f : v; };
+    const Reading S = Reading::SHORT;
+    CHECK(leak::classify_pump(pv(330)) == D);
+    CHECK(leak::classify_pump(pv(330 + 680)) == W);
+    CHECK(leak::classify_pump(pv(330 + 660)) == W);         // two 330R in series as R8
+    CHECK(leak::classify_pump(pv(1e9f)) == O);              // cut cable
+    CHECK(leak::classify_pump(0) == S);                     // shorted cable, or an ADC whose reads fail
+    CHECK(leak::classify_pump(NAN) == A);
+    CHECK(leak::classify_pump(pv(330 + 200)) == D);         // 200R of contact resistance: still normal
+    for (float k : {0.95f, 1.05f}) for (float e : {-0.04f, 0.04f}) for (float r : {0.97f, 1.03f}) {
+      CHECK(leak::classify_pump(pv(330 * k) * r + e) == D);
+      CHECK(leak::classify_pump(pv(1010 * k) * r + e) == W); }
+    Monitor m; CHECK(!strcmp(leak::pump_text(m), "Starting"));
+    feed(m, D, 5); CHECK(!m.alarm() && !strcmp(leak::pump_text(m), "Normal"));
+    feed(m, W, 2); CHECK(!m.leak()); feed(m, W, 1); CHECK(m.leak() && !strcmp(leak::pump_text(m), "High water"));
+    feed(m, O, 9); CHECK(m.leak() && !strcmp(leak::pump_text(m), "High water, then cut cable"));
+    feed(m, D, 5); CHECK(!m.alarm());
+    feed(m, S, 3); CHECK(m.fault() == Fault::SHORT && !m.leak() && !strcmp(leak::pump_text(m), "Shorted cable or ADC failed")); }
+  CHECK(!leak::pump_monitor().alarm());                     // a node without the switch never alarms on it
 
   // --- status LED: three patterns, and an alarm looks the same with or without HA ---
   CHECK(!strcmp(led(false, true), "#..................."));
