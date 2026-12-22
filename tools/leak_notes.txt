@@ -1,4 +1,4 @@
-DESIGN NOTES (Rev 1, 2026-12-21, UNBUILT)
+DESIGN NOTES (Rev 1, 2026-12-22, UNBUILT)
 
 Unattended moment: the condensate pump (shared by the Aprilaire E080 and the
 Navien) fails while nobody is home; condensate overflows onto the floor.
@@ -23,6 +23,10 @@ the earth pin.
 SENSING (firmware): drive PROBE_DRIVE high ~20 ms every 10 s, read the ADC,
 release. Duty ~0.2 % [D: 20 ms / 10 s] so the anode pin is not eaten by DC
 electrolysis. Between pulses the pin is an input (high-Z).
+HUM: the ADC cannot read below 0 V, so 60 Hz leakage from the USB block does
+not average out: ~0.042 V rest per uA [D]. Above ~12 uA it passes the 0.5 V
+stray limit, and a leak then shows as Probe Fault, not Leak [I: model]. Check
+Probe Rest Voltage on the real block with a wet probe: it must stay near 0 V.
 
 Divider, 3.3 V drive, Rs = R1+R2 = 2k, Rpd = R3 = 100k,
 Reol = R5 = 300k (270k to 330k gives 0.89 to 0.76 V dry) [D]:
@@ -32,12 +36,12 @@ Reol = R5 = 300k (270k to 330k gives 0.89 to 0.76 V dry) [D]:
   wet, tap water ~10 kohm : saturates (C3 ADC ~2.5 V max at 12 dB) -> WET
   shorted cable           : ~3.2 V  -> WET (fails toward a false alarm)
 Thresholds for this divider: WET > 1.1 V, OPEN < 0.4 V, both [I]. WET at 1.1 V
-sees water below ~582 kohm [D: Rpar = 330/1.1 - 102 = 198k; Rw = 198*300/102];
+sees water below ~582 kohm [D: Rpar = 330/1.1 - 102 = 198k; Rw = 198*300/102],
+sure below ~400 kohm with worst-case parts and ADC error [D: README];
 OPEN at 0.4 V also flags ~423 kohm of added series resistance (a corroded
 joint) [D: 330/0.4 - 402].
-FIRMWARE 0.1-draft STILL STARTS AT 2.0 / 0.8 V, for the old 100k: change it
-before flashing a node with this probe. At 0.8 V a dry probe (0.82 V) is on
-the edge of FAULT.
+Firmware 0.1-draft starts a new node at these values (2.0 / 0.8 V until
+2026-12-21, for the old 100k).
 Why 300k: Reol was 100k (dry 1.63 V, saw ~170 kohm at WET 2.0 V), which left a
 narrow window for near-pure dehumidifier water. 1M (7094e9d) sees ~810 kohm
 at WET 0.6 V but is closer to a false alarm on damp concrete, and its dry
@@ -66,8 +70,9 @@ the ADC. Water R ~28 kohm [D: rho/(2 pi t) * ln(20/(7*sqrt 2)); rho 50 kohm-cm
 and 2 mm film are [I]]; two bolts at 25 mm were ~94 kohm on the same inputs.
 Silicone each bolt hole. Adjacent to the pump (owner), where poured water runs.
 
-STATUS LED (D10 -> R4 47R -> LED1): heartbeat at idle; fast flash on FAULT
-or WET. A steady-on or dark LED means the firmware is not running.
+STATUS LED (D10 -> R4 47R -> LED1): one blink per 2 s at idle, two when Home
+Assistant is not connected; fast flash on FAULT or WET. A steady-on or dark
+LED means the firmware is not running.
 LTL-4231N: 30 mA DC max, 120 mW; VF 2.1 typ / 2.6 max at 20 mA [S: Lite-On
 BNS-OD-C131/A4 p.2]; brightness rises linearly to 30 mA (Fig.4, p.4).
 R4 alone holds the worst case under 30 mA: (3.3 - 2.05)/47 = 26.6 mA [D;
