@@ -21,7 +21,10 @@ INTENT = {
     "PROBE_DRIVE": ["R1.x", "U1.GPIO5"],          # XIAO D3 = GPIO5
     "PROBE_SENSE": ["C1.x", "R2.x", "R3.x", "U1.2"],  # XIAO D1 = GPIO3 = ADC1_CH3
     "LED": ["R4.x", "U1.11"],                     # XIAO D10 = GPIO10 (was BUZZ until 2026-12-21)
-    "GND": ["C1.x", "LED1.1", "R3.x", "U1.13"],     # LED1 pin 1 = cathode: polarity is checked
+    "3V3": ["R6.x", "U1.12"],
+    "PUMP_SW": ["J3.1", "R6.x", "R7.x"],          # pump high-water switch (owner, 2026-12-22); SW1, R8, R9 are at the pump
+    "PUMP_SENSE": ["C2.x", "R7.x", "U1.3"],       # XIAO D2 = GPIO4 = ADC1_CH4
+    "GND": ["C1.x", "C2.x", "J3.2", "LED1.1", "R3.x", "U1.13"],  # LED1 pin 1 = cathode: polarity is checked
 }
 UNNAMED = [["LED1.2", "R4.x"]]                    # R4 -> LED anode
 # The probe board is a PCB of its own (2026-12-21). On the node sheet its parts are off-board, so KiCad leaves

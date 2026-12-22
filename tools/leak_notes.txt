@@ -8,20 +8,29 @@ dry. A probe moved or lifted off the floor reads DRY (R5 travels with it), so
 the box is fixed to the floor. (Corrected 2026-12-21: this said "pulled away"
 gives FAULT.)
 
-ALARM (owner, 2026-12-21): bell only, no phone push. With nobody home the
-water has to be stopped automatically:
-  1. Pump high-water switch -> E080 float-switch terminals, no HA needed.
-     UNDER RECONSIDERATION (owner, 2026-12-22), NOT WIRED: SW1 and J3 on the
-     node sheet. The pump is a Sauermann Si-1801 (owner). Its high-level
-     switch is a normally closed dry contact [S: Sauermann N921/04 p.8-9]
-     that opens at 64 mm of water; the pump starts at 53 mm and stops at
-     42 mm [S: same, Fig.4 p.3]. That the two unconnected wires are that
-     switch is [I] until metered. US limit: class 2 circuit, 42 V peak
-     [S: same, p.9]; the E080 manual gives no terminal voltage, so measure.
-     E080: remove the FLOAT SWITCH jumper, wire a normally closed switch
-     there; open = fault E7 [S: Aprilaire 10015109 p.9, p.25].
-  2. Floor probe WET -> E080 plug off, as an interlock in the HA dehumidifier
-     package. Not written.
+ALARM (owner, 2026-12-21): bell only, no phone push.
+  1. Pump high-water switch -> THIS NODE, on D2 (owner, 2026-12-22). It warns
+     before the tank overflows. It is not wired to the E080 and does not
+     control it.
+  2. E080 Kasa plug off, on pump high water or floor WET: optional (owner,
+     2026-12-22), in the HA dehumidifier package. Not written, so for now
+     nothing stops the water automatically.
+
+PUMP SWITCH (SW1): the pump is a Sauermann Si-1801 (owner). Its high-level
+switch is a normally closed dry contact [S: Sauermann N921/04 p.8-9] that
+opens at 64 mm of water; the pump starts at 53 mm and stops at 42 mm [S:
+same, Fig.4 p.3]. US limit: class 2 circuit, 42 V peak [S: same, p.9]; here
+it sees 3.3 V, 2.5 mA. That the pump's two loose wires are this switch is [I]
+until metered. CHECK FIRST that both are isolated from the 120 V plug.
+R9 and R8 go AT THE PUMP, so every cable fault reads differently. 3.3 V
+through R6 = 1k, loop R to GND [D: 3.3*R/(1000+R)]:
+  shorted cable, dead ADC : 0 V                       -> FAULT
+  normal, contact closed  : 0.82 V  [D: R = 330]
+  high water, contact open: 1.66 V  [D: R = 330+680]  -> PUMP HIGH WATER
+  cut cable               : 3.3 V (ADC tops out ~2.5) -> FAULT
+Limits 0.4 / 1.2 / 2.1 V. With 5 % parts, 3 % supply and 40 mV ADC error the
+two middle states stay within 0.70-0.95 V and 1.49-1.83 V [D; the ADC and
+supply tolerances are [I]].
 
 SENSING (firmware): drive PROBE_DRIVE high ~20 ms every 10 s, read the ADC,
 release. Duty ~0.2 % [D: 20 ms / 10 s] so the anode pin is not eaten by DC
@@ -84,6 +93,6 @@ only the bell reports it. Also a leak at the Navien's own water fittings or reli
 that water runs to the pump. The SDR water meter LeakNow alarm covers the
 pressurised side, more slowly.
 
-Pins: D1 GPIO3 ADC1_CH3 sense, D3 GPIO5 drive, D10 GPIO10 LED. None is a
-strapping pin (C3 straps: GPIO2, GPIO8, GPIO9). At reset GPIO5 is an input,
-so the probe is unpowered until firmware runs.
+Pins: D1 GPIO3 ADC1_CH3 sense, D2 GPIO4 ADC1_CH4 pump switch, D3 GPIO5 drive,
+D10 GPIO10 LED. None is a strapping pin (C3 straps: GPIO2, GPIO8, GPIO9). At
+reset GPIO5 is an input, so the probe is unpowered until firmware runs.
