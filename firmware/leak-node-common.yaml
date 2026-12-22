@@ -1,0 +1,298 @@
+# =============================================================================
+# LEAK NODE - COMMON  -  Leak Detector Rev 1 board (XIAO ESP32-C3)
+# -----------------------------------------------------------------------------
+# 0.1-draft (2026-12-21). UNFLASHED: compiled and logic-tested only, no hardware
+# has run it. Shared by leak-basement-node.yaml, leak-washer-node.yaml and
+# leak-kitchen-node.yaml, which hold only names, starting thresholds and their
+# own API key. The wet/dry/fault rules are in leak_logic.h (test/ runs them).
+#
+# Board: probe drive D3 = GPIO5 -> R1 1k; sense D1 = GPIO3 (ADC1_CH3) <- R2 1k,
+# with R3 100k and C1 10 nF to GND; LED D10 = GPIO10 -> R4 47R. R5 100k is at
+# the probe, across the two bolts, so a dry probe reads about 1.63 V and an open
+# cable about 0 V [D: README, "How it senses"].
+#
+# THE UNATTENDED MOMENTS THIS FILE IS BUILT FOR
+#   1. The floor gets wet, nobody home. "Leak" turns on at the third wet sample
+#      of the last five: 20 to 30 s after the water bridges the bolts [D: 10 s
+#      samples]. It clears only after five dry samples in a row.
+#   2. The cable is cut, or a ring terminal works loose. That is "Probe Fault",
+#      never dry. If the floor was wet at the time, "Leak" stays on as well.
+#   3. The ADC fails, a threshold is mis-set, or a voltage appears on the probe
+#      with the drive off. Also "Probe Fault"; "Probe State" says which.
+#   4. The power blinks while the floor is wet. "Leak" is unknown (not off) until
+#      there is a verdict, then on again within about 30 s of boot.
+#   5. The node or its Wi-Fi dies. It cannot report that itself: HA has to alert
+#      on `unavailable` (NOT written yet). "Probe Samples" is the counter for the
+#      other case, Wi-Fi up but sampling stopped.
+#   6. HA is down. The node keeps sampling and the LED still shows the state
+#      (api reboot_timeout 0s).
+#
+# LED: one short blink every 2 s = running, no alarm (including the first ~40 s
+# after boot). 5 Hz flash = Leak or Probe Fault. Steady or dark = not running.
+# It does NOT show a lost Wi-Fi or HA connection.
+# =============================================================================
+
+substitutions:
+  node_name: leak-node
+  friendly: Leak Node
+  fw_version: "0.1-draft"
+  # [I] until measured on each floor (README, "Thresholds"). These only seed a new
+  # node: after that the two number entities hold the values, in flash.
+  wet_threshold_init: "2.0"
+  open_threshold_init: "0.8"
+  stray_limit: "0.5"      # [I] V with the drive off; "Probe Rest Voltage" shows the real level
+
+esphome:
+  name: ${node_name}
+  friendly_name: ${friendly}
+  # The version this was compiled on (the add-on's, 2026-12-21). Raise it after a
+  # re-compile, never as a side effect of an upgrade.
+  min_version: 2026.12.2
+  project:
+    name: "wkcollis1.leak-node"
+    version: ${fw_version}
+  includes:
+    - leak_logic.h        # must sit beside the node file
+
+esp32:
+  board: seeed_xiao_esp32c3
+  framework:
+    type: esp-idf
+
+# First flash over USB, then OTA.
+logger:
+  level: INFO
+  hardware_uart: USB_SERIAL_JTAG
+
+debug:
+  update_interval: 60s
+
+wifi:
+  ssid: !secret wifi_ssid
+  password: !secret wifi_password
+  power_save_mode: none
+  reboot_timeout: 15min
+  ap:
+    ssid: "${friendly} Fallback"
+    password: !secret ap_password
+
+captive_portal:
+
+api:
+  reboot_timeout: 0s     # HA being down must not reboot the node
+
+ota:
+  - platform: esphome
+    password: !secret ota_password
+
+globals:
+  - id: g_rest_v         # sense voltage with the drive off, from the first half of a sample
+    type: float
+    restore_value: false
+    initial_value: 'NAN'
+  - id: g_samples
+    type: uint32_t
+    restore_value: false
+    initial_value: '0'
+
+output:
+  - platform: gpio
+    id: probe_drive
+    pin: GPIO5           # D3. Low from setup until the first sample, then high-Z between pulses
+  - platform: gpio
+    id: status_led_out
+    pin:
+      number: GPIO10     # D10
+      # R4 alone keeps the LED under its 30 mA rating at any pad drive (README, R4)
+      drive_strength: 40mA
+
+sensor:
+  - platform: adc
+    id: probe_adc
+    pin: GPIO3           # D1, ADC1: usable with Wi-Fi on
+    attenuation: 12db    # tops out near 2.5 V, above every WET threshold allowed below
+    update_interval: never   # the interval below calls sample() inside the drive pulse
+    internal: true
+
+  # Each goes to HA every 60 s, or at once on a 0.03 V step.
+  - platform: template
+    id: probe_voltage
+    name: "Probe Voltage"
+    unit_of_measurement: V
+    device_class: voltage
+    state_class: measurement
+    accuracy_decimals: 3
+    entity_category: diagnostic
+    update_interval: never
+    filters:
+      - or:
+          - throttle: 59s
+          - delta: 0.03
+  - platform: template
+    id: probe_rest_voltage
+    name: "Probe Rest Voltage"
+    unit_of_measurement: V
+    device_class: voltage
+    state_class: measurement
+    accuracy_decimals: 3
+    entity_category: diagnostic
+    update_interval: never
+    filters:
+      - or:
+          - throttle: 59s
+          - delta: 0.03
+
+  # Counts samples that gave a usable voltage, about 6 a minute. If it stops while the
+  # node is online, sampling has stopped. Restarts at 0 on boot and at 1,000,000.
+  - platform: template
+    name: "Probe Samples"
+    icon: mdi:counter
+    accuracy_decimals: 0
+    entity_category: diagnostic
+    update_interval: 60s
+    lambda: 'return id(g_samples);'
+
+  - platform: wifi_signal
+    name: "Node WiFi Signal"
+    update_interval: 60s
+    entity_category: diagnostic
+  - platform: uptime
+    name: "Node Uptime"
+    update_interval: 60s
+    entity_category: diagnostic
+  - platform: debug
+    free:
+      name: "Node Free Heap"
+      entity_category: diagnostic
+
+number:
+  # Ranges cover R5 = 100k (2.0 / 0.8 V) and the 1M fallback (0.6 / 0.15 V).
+  # Under 0.2 V apart, the node reports "Bad thresholds" as a Probe Fault.
+  - platform: template
+    id: wet_threshold
+    name: "Wet Threshold"
+    icon: mdi:water-alert
+    unit_of_measurement: V
+    entity_category: config
+    mode: box
+    min_value: 0.3
+    max_value: 2.3
+    step: 0.01
+    initial_value: ${wet_threshold_init}
+    restore_value: true
+    optimistic: true
+  - platform: template
+    id: open_threshold
+    name: "Open Cable Threshold"
+    icon: mdi:connection
+    unit_of_measurement: V
+    entity_category: config
+    mode: box
+    min_value: 0.05
+    max_value: 1.5
+    step: 0.01
+    initial_value: ${open_threshold_init}
+    restore_value: true
+    optimistic: true
+
+binary_sensor:
+  - platform: status
+    name: "Node Status"
+  - platform: template
+    id: leak_bs
+    name: "Leak"
+    device_class: moisture
+  - platform: template
+    id: probe_fault_bs
+    name: "Probe Fault"
+    device_class: problem
+
+text_sensor:
+  - platform: template
+    id: probe_state
+    name: "Probe State"
+    icon: mdi:water-check
+    entity_category: diagnostic
+    update_interval: never
+  - platform: version
+    name: "Node ESPHome Version"
+    entity_category: diagnostic
+  - platform: debug
+    reset_reason:
+      name: "Node Reset Reason"
+      entity_category: diagnostic
+
+button:
+  - platform: restart
+    name: "Node Restart"
+    entity_category: config
+
+interval:
+  # One sample. Both halves average over one 60 Hz cycle (16.7 ms), so mains hum
+  # picked up by the cable cancels. The delay splits the sample in two so that
+  # neither half blocks the main loop for ESPHome's 50 ms warning limit.
+  - interval: 10s
+    then:
+      - lambda: |-
+          // Rest reading: drive released, so R3 should hold the sense pin at 0 V.
+          gpio_set_direction(GPIO_NUM_5, GPIO_MODE_INPUT);
+          float sum = 0;
+          int n = 0;
+          const uint32_t t0 = micros();
+          while (micros() - t0 < 16667) {
+            sum += id(probe_adc).sample();      // a failed read is 0 V, which is what rest should be
+            n++;
+            delay(1);
+          }
+          id(g_rest_v) = id(probe_adc).is_failed() ? NAN : sum / n;
+      - delay: 20ms
+      - lambda: |-
+          // Driven reading. The pin is high for about 21 ms in every 10 s, which is
+          // what keeps the bolts from being eaten away.
+          gpio_set_level(GPIO_NUM_5, 1);
+          gpio_set_direction(GPIO_NUM_5, GPIO_MODE_OUTPUT);
+          delay(4);                             // C1 settles in under 1 ms
+          leak::PulseMean pulse;                // drops failed reads; see leak_logic.h
+          const uint32_t t0 = micros();
+          while (micros() - t0 < 16667) {
+            pulse.add(id(probe_adc).sample());
+            delay(1);
+          }
+          gpio_set_direction(GPIO_NUM_5, GPIO_MODE_INPUT);   // released on every path
+          gpio_set_level(GPIO_NUM_5, 0);
+          const float drive_v = pulse.mean();
+          const float rest_v = id(g_rest_v);
+
+          if (!std::isnan(drive_v) && !std::isnan(rest_v)) id(g_samples) = (id(g_samples) + 1) % 1000000;
+          id(probe_voltage).publish_state(drive_v);
+          id(probe_rest_voltage).publish_state(rest_v);
+
+          auto &m = leak::monitor();
+          m.add(leak::classify(rest_v, drive_v, id(wet_threshold).state, id(open_threshold).state,
+                               ${stray_limit}f));
+          if (!m.decided()) return;             // entities stay unknown until the first verdict
+
+          const char *text = m.text();
+          if (id(probe_state).state != text) {
+            if (m.alarm()) {
+              ESP_LOGW("leak", "%s (driven %.3f V, rest %.3f V)", text, drive_v, rest_v);
+            } else {
+              ESP_LOGI("leak", "%s (driven %.3f V, rest %.3f V)", text, drive_v, rest_v);
+            }
+            id(probe_state).publish_state(text);
+          }
+          if (m.leak_known()) id(leak_bs).publish_state(m.leak());   // repeats are dropped by ESPHome
+          id(probe_fault_bs).publish_state(m.fault() != leak::Fault::NONE);
+
+  # Status LED.
+  - interval: 100ms
+    then:
+      - lambda: |-
+          static uint8_t tick = 0;
+          tick = (tick + 1) % 20;               // 2 s frame
+          const bool on = leak::monitor().alarm() ? (tick % 2) == 0 : tick == 0;
+          if (on) {
+            id(status_led_out).turn_on();
+          } else {
+            id(status_led_out).turn_off();
+          }

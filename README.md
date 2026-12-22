@@ -42,6 +42,10 @@ bell, so stopping the water has to be automatic.
 | `outputs/leak_detector.pdf` | the schematic as a PDF |
 | `tools/gen_leak.py` | the original generator, adapted from Garage-Door-Controller `gen_gdo.py` |
 | `tools/leak_notes.txt` | the design notes; the copy printed on the sheet is older (see Open) |
+| `firmware/leak-node-common.yaml` | ESPHome firmware shared by all the leak nodes |
+| `firmware/leak-basement-node.yaml`, `leak-washer-node.yaml`, `leak-kitchen-node.yaml` | one small file per node: names and its own API key |
+| `firmware/leak_logic.h` | the wet / dry / fault decision |
+| `firmware/test/test_leak_logic.cpp` | runs `leak_logic.h` on the PC; exit 0 only if every check passes |
 | `tools/netcheck.py` | checks the exported netlist against the intended nets; exit 0 only on an exact match. It cannot see E1, E2 or R5 (see Verified) |
 
 ## The PCB (owner's layout, 2026-12-21)
@@ -70,6 +74,29 @@ bell, so stopping the water has to be automatic.
 - **Electrodes (owner, 2026-12-21):** two M8 bolts from one batch, heads down through the probe box floor, 25 mm center to center, heads touching the concrete. Inside, on each bolt: washer, nut, the cable's ring terminal, nut, R5's own ring terminal, nut; silicone over each hole. R5 has its own rings so that a loose ring opens the loop and reads FAULT; soldered across the cable's rings, as first drawn, it would have read "dry". It does not prove the bolt faces still conduct: only a wet test does. Estimated water resistance about 94 kΩ [D: 79.6k × arccosh(25/14), on [I] inputs ρ ≈ 50 kΩ·cm and a 2 mm film]. Bolts of two different metals would form a cell and offset the reading.
 - **Status LED (owner, 2026-12-21):** LED1 on D10 through R4. Heartbeat at idle, fast flash on FAULT or WET. A steady or dark LED means the firmware is not running. This replaces the piezo buzzer (BZ1 and its 1k R4 are gone).
 - **R4 = 47 Ω, for the brightest the LED's ratings allow:** the LTL-4231N is rated 30 mA DC and its brightness rises linearly up to that [S: Lite-On BNS-OD-C131/A4 p.2, Fig.4 p.4]. R4 alone keeps the worst case at 26.6 mA [D: (3.3 − 2.05)/47; VF 2.05 V is [I]]. Typical is about 15 mA at the C3's default 20 mA pad drive, or 19 mA with `drive_strength: 40mA` [I: pin resistance].
+
+## Firmware (0.1-draft, 2026-12-21, unflashed)
+
+Three nodes are planned (owner, 2026-12-21): basement, washing machine, under the kitchen sink. They share one firmware.
+
+| entity | meaning |
+|---|---|
+| Leak | on at the third wet sample of the last five, 20 to 30 s after the probe gets wet [D: 10 s samples]; off after five dry samples in a row |
+| Probe Fault | open cable, stray voltage, ADC failure, bad thresholds, or no clear reading for 5 min |
+| Probe State | the same in words, for example "Wet, then open cable" |
+| Probe Voltage, Probe Rest Voltage | the reading with the drive on and off; use these for the teaspoon tests and the dry log |
+| Wet Threshold, Open Cable Threshold | set from Home Assistant, kept in the node's flash |
+| Probe Samples | about 6 a minute; if it stops while the node is online, sampling has stopped |
+
+- **Fault never hides a leak:** a cable that fails while the floor is wet leaves Leak on and turns Probe Fault on too.
+- **After a reboot, Leak is unknown, not off,** until there is a verdict: about 20 s if wet, 40 s if dry [D].
+- **A dead ADC may be labelled "Open cable":** ESPHome returns 0 V for a failed read, and an open cable reads 0 V as well. Either way it is a fault.
+- **Stray-voltage limit 0.5 V is [I]:** watch Probe Rest Voltage on the installed cable.
+- **LED:** driven with `drive_strength: 40mA`; see R4 above.
+
+To install a node: copy its file, `leak-node-common.yaml` and `leak_logic.h` into the ESPHome config folder, and add its key (`api_key_leak_basement_node`, `api_key_leak_washer_node` or `api_key_leak_kitchen_node`) to `secrets.yaml`. The first flash is over USB.
+
+Not written yet, all on the Home Assistant side: the bell for Leak and Probe Fault, the alert after 5 min `unavailable`, the stale-sample alert, and the E080 plug-off interlock.
 
 ## Parts (re-picked 2026-12-21 from the owner's DigiKey purchase history; counts not confirmed except R3/R5)
 
@@ -100,7 +127,7 @@ History: R4 was 100 Ω in 7094e9d and 1k in 9da1be0 (both for a piezo buzzer, si
   - deleting one no-connect marker → ERC reports `pin_not_connected` (run before the PCB layout; not re-run)
 - **PCB DRC with schematic parity** (board saved 17:42): the copper and fab checks pass once E1, E2 and R5 are deleted from the board. Until Update PCB from Schematic is run, DRC lists them as 4 unconnected and 3 extra footprints, and lists H1 as a missing footprint (the hole was deleted from the board to be re-added from the schematic).
 
-**Not verified:** the PCB is not built or ordered, and there is no firmware. The parts are checked against purchase history only, not a count of what is in the drawer (R3/R5 excepted).
+**Not verified:** the PCB is not built or ordered, and the firmware has compiled but has never run on hardware. The parts are checked against purchase history only, not a count of what is in the drawer (R3/R5 excepted).
 
 ## Fault tests (none run yet)
 
@@ -112,7 +139,7 @@ Run on the breadboard before ordering the PCB, and again on the installed unit.
 | cable cut or unplugged | FAULT |
 | nut on a ring terminal loosened | FAULT |
 | USB power pulled | HA alert after 5 min `unavailable` |
-| sampling stopped, Wi-Fi still up | stale-reading alert (needs a sample counter; not designed yet) |
+| sampling stopped, Wi-Fi still up | stale-reading alert (the counter is Probe Samples; the HA alert is not written) |
 | HA restarted while wet | alarm still raised |
 | pump's high-water float raised, E080 running | compressor stops (only if the pump switch is confirmed) |
 | dry floor | silence |

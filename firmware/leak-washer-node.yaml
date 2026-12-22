@@ -1,0 +1,21 @@
+# =============================================================================
+# WASHER LEAK NODE  -  floor at the washing machine
+# -----------------------------------------------------------------------------
+# Only names and this node's own API key live here. All behaviour is in
+# leak-node-common.yaml, shared by the three leak nodes.
+#
+# To add once the node has a DHCP reservation: wifi: use_address (the Device
+# Builder cannot resolve .local names; see basement-th-node.yaml).
+# =============================================================================
+
+substitutions:
+  node_name: leak-washer-node
+  friendly: Washer Leak Node
+  # wet_threshold_init / open_threshold_init go here if this floor needs its own.
+
+api:
+  encryption:
+    key: !secret api_key_leak_washer_node
+
+packages:
+  common: !include leak-node-common.yaml
