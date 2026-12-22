@@ -50,11 +50,11 @@ bell. **Nothing stops the water automatically yet:** the E080 plug-off below is 
 
 ## The PCB (owner's layout, 2026-12-22)
 
-- **Size:** 17.97 × 22.36 mm, 2 layers, GND poured on both, every track on the top layer [M: Edge.Cuts centreline, KiCad 10.0.8, owner's save of 2026-12-22 14:18].
+- **Size:** 17.97 × 22.36 mm, 2 layers, GND poured on both, every track on the top layer [M: Edge.Cuts centreline, KiCad 10.0.8, owner's save of 2026-12-22 15:59].
 - **On this board:** U1 (socketed XIAO), R1–R4, C1, J1, and LED1's socket. E1–E4 and R5 are on the probe board, so this schematic draws them as off-board parts. J2 in the schematic is the cable's pair of ring terminals, not a board part.
 - **Pump-switch parts removed 2026-12-22:** the owner had placed and routed J3, R6, R7 and C2 by 10:41. When the pump switch was dropped, only those four footprints and their 13 tracks and 9 zones (nets 3V3, PUMP_SW, PUMP_SENSE) were deleted and the GND pour refilled. The owner's other moves from that save were kept, and the owner revised the layout again the same day (see Size). U1's 3V3 and D2 pads are no-connects again.
 - **J1 = GCT TBC05-02-1-G-G** (2.54 mm, to buy) on KiCad's `TerminalBlock_TE_282834-2` footprint. Pin 1 = PROBE_B (sense side, via R2), pin 2 = PROBE_A (drive side, via R1). The two sides of the probe are interchangeable, so the order only matters for the label. The holes are 1.2 mm and GCT asks for 1.3 mm (see Open).
-- **Mounting:** H1, one 3.5 mm NPTH under U1, 2.4 mm from its centre toward J1 [M] (`WKC:MountingHole_3.5mm__M3_Screw`), in the schematic since 2026-12-21. It takes a **nylon M3 screw and a nylon standoff**; the standoff height is TBD (owner). The board has to be screwed down before the XIAO is plugged in, because the XIAO covers the hole.
+- **Mounting:** H1, one 3.5 mm NPTH under U1, at the exact centre of the board and 2.23 mm from U1's centre toward J1 [M] (`WKC:MountingHole_3.5mm__M3_Screw`), in the schematic since 2026-12-21. It takes a **nylon M3 screw and a nylon standoff**; the standoff height is TBD (owner). The board has to be screwed down before the XIAO is plugged in, because the XIAO covers the hole.
 - **LED1:** plugs into a 1×02 2.54 mm female socket soldered to the board. The LED overlaps only that socket (owner). Its 3D model reaching past the board edge is not a problem. The holes are 1.0 mm since 2026-12-22 (0.9 mm before), so a socket with 0.64 mm square tails fits: 0.905 mm across the diagonal [D]. Mount the LED straight: it clears the XIAO by about 0.3 mm [D: 3D models].
 - **The XIAO C3 has no onboard antenna:** it uses the external FPC antenna on its U.FL jack. Route that antenna away from the probe cable and the board's GND pour.
 - **Rear of J1 under the XIAO:** about 3.9 mm of the terminal block sits under the XIAO's end, and DRC reports it as the one courtyard error. It fits: J1 is 8.5 mm tall [S: GCT TBC05 drawing rev A4, p.1] and clears the XIAO by about 2.5 mm on 8.5 mm sockets [D: 3D models, not measured parts].
@@ -80,7 +80,7 @@ bell. **Nothing stops the water automatically yet:** the E080 plug-off below is 
 - **A loose nut reads FAULT:** each bolt has a top pad and a bottom pad that the PCB does not join. Only the bolt and its nuts do, and the loop goes cable ring → E1 → E3 → R5 → E4 → E2 → cable ring. Never solder or plate a top pad to its bottom pad.
 - **Limits:** the FAULT comes only when contact is actually lost, and none of this proves the bolt heads still conduct to the water. Only a wet test does.
 - **Why 20 mm (was 25 until 2026-12-21):** closer bolts lower the water resistance and need a smaller puddle. The limit is the hardware: M8 nuts are about 15 mm across the corners, a 13 mm socket is about 18 mm outside [I: not measured], and at 20 mm the board edge just covers the nuts.
-- **OSH Park:** upload `kicad/leak_detector.kicad_pcb` and `kicad/probe/leak_probe.kicad_pcb` as two designs in one cart. Check the four 8.4 mm holes in the probe board's preview before paying.
+- **OSH Park:** upload the two zips, `kicad/leak_detector-GERBERS.zip` and `kicad/probe/leak_probe-GERBERS.zip`, as two designs in one cart. Do not upload the `.kicad_pcb` files: they are saved by KiCad 10, and OSH Park's KiCad page names 9.x as the current version it takes [S: docs.oshpark.com, KiCad page, read 2026-12-22]. Check the four 8.4 mm holes in the probe board's preview before paying: OSH Park mills holes that large, with a looser tolerance than drilled ones [S: docs.oshpark.com].
 - **Cost:** about $3.11 for three node boards and $9.49 for three probe boards, $12.61 together [D: 0.623 and 1.899 sq in at $5/sq in, S: docs.oshpark.com two-layer service].
 - **Why not one snap-off panel (tried and dropped 2026-12-21):** it cost about $15.07, because the gap and the empty corner are billed too, and it put tab holes under the XIAO. Separate boards also let the probe change without reordering the node board.
 
@@ -196,11 +196,11 @@ History: R4 was 100 Ω in 7094e9d and 1k in 9da1be0 (both for a piezo buzzer, si
 - **Firmware:** back to 6db09c7, before the pump commit 13005af. The logic test passes, 49 checks and 6561 sequences. The basement node compiles (exit 0, fresh `main.cpp.obj` and `firmware.ota.bin`), and so did the pump version before it. A copy with a sensor lambda returning a string fails at that line (exit 1).
 - (With the pump switch, earlier on 2026-12-22: netcheck 18 nets, 0 mismatches; logic test 80 checks.)
 
-**Re-checked 2026-12-22, the owner's 14:18 layout (KiCad 10.0.8):**
+**Re-checked 2026-12-22, the owner's 15:59 layout (KiCad 10.0.8):**
 
 - **ERC:** 0 violations on each schematic.
 - **Netcheck:** node board 17 nets, 0 mismatches; probe board 6 nets, 0 mismatches.
-- **DRC with schematic parity, node board:** 0 unconnected, 0 parity issues. 1 error, the U1–J1 courtyard overlap (see The PCB). 10 warnings: 7 silkscreen at the edge, 3 footprints edited from the library.
+- **DRC with schematic parity, node board:** 0 unconnected, 0 parity issues. 1 error, the U1–J1 courtyard overlap (see The PCB). 11 warnings: 7 silkscreen at the edge, 4 footprints edited from the library.
 - **DRC with schematic parity, probe board:** 0 violations, 0 unconnected, 0 parity issues.
 - **Fab limits:** the node board is within OSH Park's two-layer limits (pcb-eval fabcheck). The tool does not handle the probe board's rounded outline, so that board has only its DRC.
 
@@ -244,7 +244,7 @@ After installation, repeat the water test on a schedule.
 ## Open
 
 - **The `unavailable` alert, worded as "pump may have lost power":** the node and the Si-1801 share one GFCI duplex (owner, 2026-12-22), so this alert is the only one that fires on a GFCI trip. Write it once the node is adopted and its entity ids exist. See Grounding.
-- **Gerbers:** `kicad/leak_detector-GERBERS.zip` and the `.gbr` files in `kicad/` (untracked) were plotted 2026-12-21 21:47, before the owner's 2026-12-22 layout changes. The copper, mask, silkscreen and outline files all differ from the board [M: pcb-eval gerbgeom, 2026-12-22]. The probe board's files (2026-12-21 21:42) still have square corners. Plot them again, or upload the `.kicad_pcb` files instead (see OSH Park above).
+- **Gerbers:** `kicad/leak_detector-GERBERS.zip` and the `.gbr` files in `kicad/` were plotted 2026-12-22 15:46, and the probe board's set in `kicad/probe/` at 15:43. All of them are untracked, so they exist only on the owner's PC. All 9 layers and the drill file in each zip match the current boards [M: pcb-eval gerbgeom against a fresh export, 2026-12-22]. If either board changes before the order (see J1 holes below), plot that board again and rebuild its zip.
 - **Firmware thresholds:** 1.1 V and 0.4 V are starting values. Set the real ones from the teaspoon tests and the dry log.
 - **J1 holes:** GCT asks for 1.3 ±0.05 mm [S: TBC05 drawing rev A4, p.1] and the board has 1.2 mm [M]. The pin is 0.985 mm across its diagonal [D: 0.9 × 0.4 mm], so it probably goes in, but open the holes to 1.3 mm before ordering. The 2.1 mm pads have room.
 - **Bench check, bolts and nuts fitted, probe dry:** about 300 kΩ between the two cable rings. Without the bolts it reads open, as designed.
