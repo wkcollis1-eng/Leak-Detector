@@ -123,7 +123,7 @@ The furnace has its own condensate pump, separate from the Si-1801 (owner, 2026-
 - **Before connecting it to a node:** with the pump plugged in, measure AC and DC volts from each tab to ground, with the pump idle, running and in alarm. Then check that Com to Run opens at high water. Neither is done yet.
 - **Status:** nothing in this project watches this pump. The floor probe beside the Si-1801 sees an overflow here only if the water runs that way. A separate node for it is possible (owner, 2026-12-22), not decided.
 
-## Firmware (0.1-draft, 2026-12-21, unflashed)
+## Firmware (0.2-draft, 2026-12-22, unflashed)
 
 Three nodes are planned (owner, 2026-12-21): basement, washing machine, under the kitchen sink. They share one firmware.
 
@@ -135,6 +135,11 @@ Three nodes are planned (owner, 2026-12-21): basement, washing machine, under th
 | Probe Voltage, Probe Rest Voltage | the reading with the drive on and off; use these for the teaspoon tests and the dry log |
 | Wet Threshold, Open Cable Threshold | set from Home Assistant, kept in the node's flash |
 | Probe Samples | about 6 a minute; if it stops while the node is online, sampling has stopped |
+| Probe Dropped Reads | single ADC reads near 0 V in a pulse that otherwise read normally. Should stay at 0; a rising count is a failing ADC or a contact that comes and goes |
+| Node Status, Node Uptime, Node Reset Reason | online or not, seconds since boot, and why it last booted |
+| Node WiFi Signal, Node IP Address, Node ESPHome Version | the connection and the build |
+| Node Free Heap, Node Min Free Heap | memory free now, and the lowest since boot. A steady fall is a memory leak |
+| Node Loop Time | the longest loop in the last 60 s. About 40 ms is expected from the sampling pulse [D: 21 ms pulse + 16 ms loop, not measured] |
 
 - **A fault does not clear a leak:** a cable that fails while the floor is wet leaves Leak on and turns Probe Fault on too. A fault that comes first can hide one, though: with an open cable or stray voltage, a new leak shows only as Probe Fault. Treat a fault as a possible leak.
 - **After a reboot, Leak is unknown, not off,** until there is a verdict: about 20 s if wet, 40 s if dry [D].
@@ -142,9 +147,9 @@ Three nodes are planned (owner, 2026-12-21): basement, washing machine, under th
 - **Stray-voltage limit 0.5 V is [I]:** watch Probe Rest Voltage on the installed cable, wet as well as dry (see Grounding).
 - **LED:** driven with `drive_strength: 40mA`; see R4 above. The double blink starts at once when Wi-Fi drops or Home Assistant shuts down, and within 150 s when Home Assistant loses power [D: 60 s API keepalive + 90 s grace, ESPHome 2026.12.2]. It is normal while the node boots. An open `esphome logs` session counts as Home Assistant.
 
-To install a node: copy its file, `leak-node-common.yaml` and `leak_logic.h` into the ESPHome config folder, and add its key (`api_key_leak_basement_node`, `api_key_leak_washer_node` or `api_key_leak_kitchen_node`) to `secrets.yaml`. The first flash is over USB.
+To install a node: copy its file, `leak-node-common.yaml` and `leak_logic.h` into the ESPHome config folder, and add its key (`api_key_leak_basement_node`, `api_key_leak_washer_node` or `api_key_leak_kitchen_node`) to `secrets.yaml`. The first flash is over USB. Later updates over Wi-Fi are encrypted with that same key, so these nodes do not use `ota_password`. There is no fallback access point (owner, 2026-12-22): before changing the Wi-Fi name or password, update the nodes over Wi-Fi first. A node left behind needs a USB cable.
 
-Not written yet, all on the Home Assistant side: the bell for Leak and Probe Fault, the alert after 5 min `unavailable`, the stale-sample alert, and the optional E080 plug-off interlock.
+Not written yet, all on the Home Assistant side: the bell for Leak and Probe Fault, the alert after 5 min `unavailable`, the stale-sample alert, the optional E080 plug-off interlock, and a recorder exclusion for each Node Uptime (as for the basement TH node; keep free heap and loop time, they show slow drift).
 
 ## Parts (re-picked 2026-12-21 from the owner's DigiKey purchase history; counts not confirmed)
 
@@ -198,6 +203,23 @@ History: R4 was 100 Ω in 7094e9d and 1k in 9da1be0 (both for a piezo buzzer, si
 - **DRC with schematic parity, node board:** 0 unconnected, 0 parity issues. 1 error, the U1–J1 courtyard overlap (see The PCB). 10 warnings: 7 silkscreen at the edge, 3 footprints edited from the library.
 - **DRC with schematic parity, probe board:** 0 violations, 0 unconnected, 0 parity issues.
 - **Fab limits:** the node board is within OSH Park's two-layer limits (pcb-eval fabcheck). The tool does not handle the probe board's rounded outline, so that board has only its DRC.
+
+**Re-checked 2026-12-22, firmware 0.2-draft (ESPHome 2026.12.2, the add-on's version):**
+
+- **Logic test:** passes, 54 checks and 6561 sequences. A copy with the open-cable guard taken out of `dropped()` fails 2 checks.
+- **Compile:** all three nodes build (exit 0, fresh `main.cpp.obj` and `firmware.ota.bin`). A copy with a sensor lambda returning a string fails at that line (exit 1).
+- **Size, basement node [M, one build each]:**
+
+| build | flash, bytes | static RAM, bytes |
+|---|---|---|
+| 0.1-draft | 892,910 | 105,704 |
+| 0.1-draft with encrypted OTA instead of the password | 891,794 | 105,672 |
+| the same plus the four new entities | 892,876 | 105,896 |
+| the same without the fallback portal | 843,706 | 105,576 |
+| **0.2-draft** (the same, also without the fallback access point) | 789,264 | 105,324 |
+| available | 1,835,008 | 321,296 |
+
+- These are build sizes. Free heap, loop time and power need the real board.
 
 **Not verified:** the PCB is not built or ordered, and the firmware has compiled but has never run on hardware. The parts are checked against purchase history only, not a count of what is in the drawer.
 

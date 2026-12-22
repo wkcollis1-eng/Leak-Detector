@@ -53,12 +53,15 @@ int main() {
 
   // --- averaging one pulse, with failed reads arriving as 0 V ---
   { leak::PulseMean p; for (int i = 0; i < 16; i++) p.add(i % 4 ? 2.1f : 0.0f);   // 1 in 4 failed
-    CHECK(p.mean() > 2.09f && cls(0, p.mean()) == W); }
-  { leak::PulseMean p; for (int i = 0; i < 16; i++) p.add(i % 4 ? 0.0f : 2.1f); CHECK(std::isnan(p.mean())); }
-  { leak::PulseMean p; for (int i = 0; i < 16; i++) p.add(0.0f); CHECK(cls(0, p.mean()) == O); }
+    CHECK(p.mean() > 2.09f && cls(0, p.mean()) == W); CHECK(p.dropped() == 4); }
+  { leak::PulseMean p; for (int i = 0; i < 16; i++) p.add(i % 4 ? 0.0f : 2.1f); CHECK(std::isnan(p.mean()));
+    CHECK(p.dropped() == 12); }
+  { leak::PulseMean p; for (int i = 0; i < 16; i++) p.add(0.0f); CHECK(cls(0, p.mean()) == O);
+    CHECK(p.dropped() == 0); }                           // an open cable is not a run of failed reads
   { leak::PulseMean p; for (int i = 0; i < 16; i++) p.add(i % 2 ? 0.015f : 0.025f);   // open, noisy
-    CHECK(cls(0, p.mean()) == O); }
-  { leak::PulseMean p; for (int i = 0; i < 16; i++) p.add(0.821f); CHECK(cls(0, p.mean()) == D); }
+    CHECK(cls(0, p.mean()) == O); CHECK(p.dropped() == 0); }
+  { leak::PulseMean p; for (int i = 0; i < 16; i++) p.add(0.821f); CHECK(cls(0, p.mean()) == D);
+    CHECK(p.dropped() == 0); }
   { leak::PulseMean p; CHECK(std::isnan(p.mean())); p.add(NAN); p.add(1.6f); CHECK(std::isnan(p.mean())); }
 
   // --- dry floor: silent, and undecided until 5 samples ---

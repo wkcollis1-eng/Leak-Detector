@@ -31,6 +31,11 @@ class PulseMean {
     if (good_mean < 0.1f) return (this->low_sum_ + this->good_sum_) / (this->low_ + this->good_);
     return this->good_ >= this->low_ ? good_mean : NAN;
   }
+  // Reads counted as failed. 0 when every read is near zero, which looks like an open cable.
+  int dropped() const {
+    if (this->good_ == 0 || this->good_sum_ / this->good_ < 0.1f) return 0;
+    return this->low_;
+  }
 
  protected:
   int low_{0};
