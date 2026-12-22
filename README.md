@@ -111,6 +111,15 @@ bell. **Nothing stops the water automatically yet:** the E080 plug-off below is 
 - **What it cannot see:** a float that is stuck down reads normal. Only the fill test catches that, so repeat it with the floor probe's water test.
 - **Uses the spare channel:** D2 was kept for a second floor probe on the same node. That is no longer possible on the basement node.
 
+## The furnace pump (not monitored yet)
+
+The furnace has its own condensate pump, separate from the Si-1801 (owner, 2026-12-22):
+
+- **Make and model:** DiversiTech CP-22, dated 03/2021, with "13236" printed below the date [S: label photo, 2026-12-22].
+- **Ratings:** 120 VAC, 60 Hz, 1.9 A, 22 ft shutoff head, thermally protected [S: same].
+- **Overflow switch:** on two quick-connect tabs, Com and Run, rated 24 V, 1 A max [S: same]. It is normally closed and opens on high water [S: DiversiTech CP-22 manual, p.8]. Nothing was connected to the tabs in the photo.
+- **Status:** nothing in this project watches this pump. The floor probe beside the Si-1801 sees an overflow here only if the water runs that way. A separate node for it is possible (owner, 2026-12-22), not decided.
+
 ## Firmware (0.1-draft, 2026-12-21, unflashed)
 
 Three nodes are planned (owner, 2026-12-21): basement, washing machine, under the kitchen sink. They share one firmware.
