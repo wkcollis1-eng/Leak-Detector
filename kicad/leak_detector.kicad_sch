@@ -6,7 +6,7 @@
 	(paper "A3")
 	(title_block
 		(title "Leak Detector Rev 1 - condensate pump floor probe, XIAO ESP32C3")
-		(date "2026-12-21")
+		(date "2026-12-22")
 		(rev "1 - UNBUILT")
 		(company "WKC")
 		(comment 1 "Pulsed drive D3, sense D1 (ADC1), status LED D10")
@@ -15,6 +15,22 @@
 		(comment 4 "Tags [S] [D] [I] [M]")
 	)
 	(lib_symbols
+(symbol "leak_detector:FLOAT_SWITCH_NC" (pin_names (offset 1.016) (hide yes)) (exclude_from_sim no) (in_bom yes) (on_board yes)
+(property "Reference" "SW" (at 0 5.08 0) (effects (font (size 1.27 1.27))))
+(property "Value" "FLOAT_SWITCH_NC" (at 0 2.54 0) (effects (font (size 1.27 1.27))))
+(property "Footprint" "" (at 0 0 0) (hide yes) (effects (font (size 1.27 1.27))))
+(property "Datasheet" "" (at 0 0 0) (hide yes) (effects (font (size 1.27 1.27))))
+(property "Description" "Float switch, normally closed: the rising float lifts the bar and opens the contact" (at 0 0 0) (hide yes) (effects (font (size 1.27 1.27))))
+(symbol "FLOAT_SWITCH_NC_0_1"
+(circle (center -2.032 0) (radius 0.508) (stroke (width 0) (type default)) (fill (type none)))
+(circle (center 2.032 0) (radius 0.508) (stroke (width 0) (type default)) (fill (type none)))
+(polyline (pts (xy -2.54 0.508) (xy 2.54 0.508)) (stroke (width 0.254) (type default)) (fill (type none)))
+(polyline (pts (xy 0 0.508) (xy 0 -1.778)) (stroke (width 0) (type default)) (fill (type none)))
+(circle (center 0 -2.54) (radius 0.762) (stroke (width 0.254) (type default)) (fill (type background))))
+(symbol "FLOAT_SWITCH_NC_1_1"
+(pin passive line (at -5.08 0 0) (length 2.54) (name "C" (effects (font (size 1.27 1.27)))) (number "1" (effects (font (size 1.27 1.27)))))
+(pin passive line (at 5.08 0 180) (length 2.54) (name "NC" (effects (font (size 1.27 1.27)))) (number "2" (effects (font (size 1.27 1.27))))))
+)
 (symbol "leak_detector:BOLT_LINK_M8" (pin_names (offset 1.016) (hide yes)) (exclude_from_sim no) (in_bom yes) (on_board yes)
 (property "Reference" "E" (at 0 3.81 0) (effects (font (size 1.27 1.27))))
 (property "Value" "BOLT_LINK_M8" (at 0 -3.81 0) (effects (font (size 1.27 1.27))))
@@ -1593,7 +1609,7 @@
 		)
 		(uuid "bdf57ee2-d701-4831-a86b-2f3af7090cc3")
 	)
-	(text "DESIGN NOTES (Rev 1, 2026-12-21, UNBUILT)\n\nUnattended moment: the condensate pump (shared by the Aprilaire E080 and the\nNavien) fails while nobody is home; condensate overflows onto the floor.\nWorking at that moment = wet floor -> alarm within ~1 min; node dead -> HA\nalert (unavailable > 5 min); cable cut or a bolt nut loose -> FAULT, never\ndry. A probe moved or lifted off the floor reads DRY (R5 travels with it), so\nthe box is fixed to the floor. (Corrected 2026-12-21: this said \"pulled away\"\ngives FAULT.)\n\nALARM (owner, 2026-12-21): bell only, no phone push. With nobody home the\nwater has to be stopped automatically:\n  1. Pump high-water switch -> E080 float-switch terminals, no HA needed.\n     UNCONFIRMED: the pump has two unconnected wires (owner); that they are\n     that switch is [I]. The E080CS manual wires them to the pump's normally\n     closed contacts [S: Aprilaire 10015561 PDF p.7]; the unit here is an\n     E080, manual 10015109, not checked.\n  2. Floor probe WET -> E080 plug off, as an interlock in the HA dehumidifier\n     package. Not written.\n\nSENSING (firmware): drive PROBE_DRIVE high ~20 ms every 10 s, read the ADC,\nrelease. Duty ~0.2 % [D: 20 ms / 10 s] so the anode pin is not eaten by DC\nelectrolysis. Between pulses the pin is an input (high-Z).\n\nDivider, 3.3 V drive, Rs = R1+R2 = 2k, Rpd = R3 = 100k,\nReol = R5 = 300k (270k to 330k gives 0.89 to 0.76 V dry) [D]:\n  open cable / loose nut  : ~0 V           -> FAULT\n  dry                     : 0.82 V  [D: 3.3*100/(300+2+100)]\n  wet, water ~100 kohm    : 1.86 V  [D: 300k||100k = 75k]  (water R is [I])\n  wet, tap water ~10 kohm : saturates (C3 ADC ~2.5 V max at 12 dB) -> WET\n  shorted cable           : ~3.2 V  -> WET (fails toward a false alarm)\nThresholds for this divider: WET > 1.1 V, OPEN < 0.4 V, both [I]. WET at 1.1 V\nsees water below ~582 kohm [D: Rpar = 330/1.1 - 102 = 198k; Rw = 198*300/102];\nOPEN at 0.4 V also flags ~423 kohm of added series resistance (a corroded\njoint) [D: 330/0.4 - 402].\nFIRMWARE 0.1-draft STILL STARTS AT 2.0 / 0.8 V, for the old 100k: change it\nbefore flashing a node with this probe. At 0.8 V a dry probe (0.82 V) is on\nthe edge of FAULT.\nWhy 300k: Reol was 100k (dry 1.63 V, saw ~170 kohm at WET 2.0 V), which left a\nnarrow window for near-pure dehumidifier water. 1M (7094e9d) sees ~810 kohm\nat WET 0.6 V but is closer to a false alarm on damp concrete, and its dry\nreading (0.30 V) is close to an open cable's [D].\nThresholds become HA number entities set from measurements on THIS floor: a\nteaspoon of store-bought distilled water (the hard case: about as pure as E080\ncondensate or purer [I]), one of real E080 condensate, one of pump-tank water,\none of tap water, and a 24 h dry log. A winter dry log does not cover a humid\nJuly: re-check. If distilled does not read WET, fit one RNMF14FTC1M00 for\nR5 and use WET > 0.6 V, OPEN < 0.15 V [I].\n\nProbe (owner, 2026-12-21): four M8 bolts, heads down through the box floor,\nheads touching the concrete, on a 20 mm square. Diagonal bolts are the same\nside: E1+E3 drive, E2+E4 sense, so every bolt has two neighbours of the other\nside. They clamp the probe board, a 35 x 35 mm PCB of its own (kicad/probe).\nOn each bolt: washer, nut, PCB, nut. The cable's two ring terminals go on top of\nE1 and E2, under the top nut. Every bolt has a top pad and a bottom pad\nthat the board does NOT join; only the bolt and its nuts do. The loop is\n  cable ring -> E1 -> E3 -> R5 -> E4 -> E2 -> cable ring\nthrough all four bolts, so a loose nut or a broken trace reads FAULT, never\ndry. A washer on the PCB must be 14 mm OD or less. Do not plate, solder or\nbridge a top pad to its bottom pad: that hides a loose nut.\nOnly a wet test proves the bolt heads still conduct to the water.\nAll four bolts from one batch: two metals in water make a cell that offsets\nthe ADC. Water R ~28 kohm [D: rho/(2 pi t) * ln(20/(7*sqrt 2)); rho 50 kohm-cm\nand 2 mm film are [I]]; two bolts at 25 mm were ~94 kohm on the same inputs.\nSilicone each bolt hole. Adjacent to the pump (owner), where poured water runs.\n\nSTATUS LED (D10 -> R4 47R -> LED1): heartbeat at idle; fast flash on FAULT\nor WET. A steady-on or dark LED means the firmware is not running.\nLTL-4231N: 30 mA DC max, 120 mW; VF 2.1 typ / 2.6 max at 20 mA [S: Lite-On\nBNS-OD-C131/A4 p.2]; brightness rises linearly to 30 mA (Fig.4, p.4).\nR4 alone holds the worst case under 30 mA: (3.3 - 2.05)/47 = 26.6 mA [D;\nVF 2.05 V at ~27 mA is Fig.2 read by eye less 0.15 V spread [I]]. Typical\n~15 mA at the default 20 mA pad drive, ~19 mA with drive_strength 40mA [I:\npin resistance ~33 / ~16.5 ohm; 16.5 = (3.3-2.64)/40 mA, ESP32-C3\ndatasheet v2.5 Table 5-4 p.56 [S]]. LED dissipation <= 59 mW [D].\n\nNOT COVERED: Navien condensate if the pump fails - nothing here stops it, and\nonly the bell reports it. Also a leak at the Navien's own water fittings or relief valve unless\nthat water runs to the pump. The SDR water meter LeakNow alarm covers the\npressurised side, more slowly.\n\nPins: D1 GPIO3 ADC1_CH3 sense, D3 GPIO5 drive, D10 GPIO10 LED. None is a\nstrapping pin (C3 straps: GPIO2, GPIO8, GPIO9). At reset GPIO5 is an input,\nso the probe is unpowered until firmware runs."
+	(text "DESIGN NOTES (Rev 1, 2026-12-21, UNBUILT)\n\nUnattended moment: the condensate pump (shared by the Aprilaire E080 and the\nNavien) fails while nobody is home; condensate overflows onto the floor.\nWorking at that moment = wet floor -> alarm within ~1 min; node dead -> HA\nalert (unavailable > 5 min); cable cut or a bolt nut loose -> FAULT, never\ndry. A probe moved or lifted off the floor reads DRY (R5 travels with it), so\nthe box is fixed to the floor. (Corrected 2026-12-21: this said \"pulled away\"\ngives FAULT.)\n\nALARM (owner, 2026-12-21): bell only, no phone push. With nobody home the\nwater has to be stopped automatically:\n  1. Pump high-water switch -> E080 float-switch terminals, no HA needed.\n     UNDER RECONSIDERATION (owner, 2026-12-22), NOT WIRED: SW1 and J3 on the\n     node sheet. The pump is a Sauermann Si-1801 (owner). Its high-level\n     switch is a normally closed dry contact [S: Sauermann N921/04 p.8-9]\n     that opens at 64 mm of water; the pump starts at 53 mm and stops at\n     42 mm [S: same, Fig.4 p.3]. That the two unconnected wires are that\n     switch is [I] until metered. US limit: class 2 circuit, 42 V peak\n     [S: same, p.9]; the E080 manual gives no terminal voltage, so measure.\n     E080: remove the FLOAT SWITCH jumper, wire a normally closed switch\n     there; open = fault E7 [S: Aprilaire 10015109 p.9, p.25].\n  2. Floor probe WET -> E080 plug off, as an interlock in the HA dehumidifier\n     package. Not written.\n\nSENSING (firmware): drive PROBE_DRIVE high ~20 ms every 10 s, read the ADC,\nrelease. Duty ~0.2 % [D: 20 ms / 10 s] so the anode pin is not eaten by DC\nelectrolysis. Between pulses the pin is an input (high-Z).\n\nDivider, 3.3 V drive, Rs = R1+R2 = 2k, Rpd = R3 = 100k,\nReol = R5 = 300k (270k to 330k gives 0.89 to 0.76 V dry) [D]:\n  open cable / loose nut  : ~0 V           -> FAULT\n  dry                     : 0.82 V  [D: 3.3*100/(300+2+100)]\n  wet, water ~100 kohm    : 1.86 V  [D: 300k||100k = 75k]  (water R is [I])\n  wet, tap water ~10 kohm : saturates (C3 ADC ~2.5 V max at 12 dB) -> WET\n  shorted cable           : ~3.2 V  -> WET (fails toward a false alarm)\nThresholds for this divider: WET > 1.1 V, OPEN < 0.4 V, both [I]. WET at 1.1 V\nsees water below ~582 kohm [D: Rpar = 330/1.1 - 102 = 198k; Rw = 198*300/102];\nOPEN at 0.4 V also flags ~423 kohm of added series resistance (a corroded\njoint) [D: 330/0.4 - 402].\nFIRMWARE 0.1-draft STILL STARTS AT 2.0 / 0.8 V, for the old 100k: change it\nbefore flashing a node with this probe. At 0.8 V a dry probe (0.82 V) is on\nthe edge of FAULT.\nWhy 300k: Reol was 100k (dry 1.63 V, saw ~170 kohm at WET 2.0 V), which left a\nnarrow window for near-pure dehumidifier water. 1M (7094e9d) sees ~810 kohm\nat WET 0.6 V but is closer to a false alarm on damp concrete, and its dry\nreading (0.30 V) is close to an open cable's [D].\nThresholds become HA number entities set from measurements on THIS floor: a\nteaspoon of store-bought distilled water (the hard case: about as pure as E080\ncondensate or purer [I]), one of real E080 condensate, one of pump-tank water,\none of tap water, and a 24 h dry log. A winter dry log does not cover a humid\nJuly: re-check. If distilled does not read WET, fit one RNMF14FTC1M00 for\nR5 and use WET > 0.6 V, OPEN < 0.15 V [I].\n\nProbe (owner, 2026-12-21): four M8 bolts, heads down through the box floor,\nheads touching the concrete, on a 20 mm square. Diagonal bolts are the same\nside: E1+E3 drive, E2+E4 sense, so every bolt has two neighbours of the other\nside. They clamp the probe board, a 35 x 35 mm PCB of its own (kicad/probe).\nOn each bolt: washer, nut, PCB, nut. The cable's two ring terminals go on top of\nE1 and E2, under the top nut. Every bolt has a top pad and a bottom pad\nthat the board does NOT join; only the bolt and its nuts do. The loop is\n  cable ring -> E1 -> E3 -> R5 -> E4 -> E2 -> cable ring\nthrough all four bolts, so a loose nut or a broken trace reads FAULT, never\ndry. A washer on the PCB must be 14 mm OD or less. Do not plate, solder or\nbridge a top pad to its bottom pad: that hides a loose nut.\nOnly a wet test proves the bolt heads still conduct to the water.\nAll four bolts from one batch: two metals in water make a cell that offsets\nthe ADC. Water R ~28 kohm [D: rho/(2 pi t) * ln(20/(7*sqrt 2)); rho 50 kohm-cm\nand 2 mm film are [I]]; two bolts at 25 mm were ~94 kohm on the same inputs.\nSilicone each bolt hole. Adjacent to the pump (owner), where poured water runs.\n\nSTATUS LED (D10 -> R4 47R -> LED1): heartbeat at idle; fast flash on FAULT\nor WET. A steady-on or dark LED means the firmware is not running.\nLTL-4231N: 30 mA DC max, 120 mW; VF 2.1 typ / 2.6 max at 20 mA [S: Lite-On\nBNS-OD-C131/A4 p.2]; brightness rises linearly to 30 mA (Fig.4, p.4).\nR4 alone holds the worst case under 30 mA: (3.3 - 2.05)/47 = 26.6 mA [D;\nVF 2.05 V at ~27 mA is Fig.2 read by eye less 0.15 V spread [I]]. Typical\n~15 mA at the default 20 mA pad drive, ~19 mA with drive_strength 40mA [I:\npin resistance ~33 / ~16.5 ohm; 16.5 = (3.3-2.64)/40 mA, ESP32-C3\ndatasheet v2.5 Table 5-4 p.56 [S]]. LED dissipation <= 59 mW [D].\n\nNOT COVERED: Navien condensate if the pump fails - nothing here stops it, and\nonly the bell reports it. Also a leak at the Navien's own water fittings or relief valve unless\nthat water runs to the pump. The SDR water meter LeakNow alarm covers the\npressurised side, more slowly.\n\nPins: D1 GPIO3 ADC1_CH3 sense, D3 GPIO5 drive, D10 GPIO10 LED. None is a\nstrapping pin (C3 straps: GPIO2, GPIO8, GPIO9). At reset GPIO5 is an input,\nso the probe is unpowered until firmware runs."
 		(exclude_from_sim no)
 		(at 180.34 35.56 0)
 		(effects
@@ -3621,6 +3637,142 @@
 (pin "1" (uuid "82143421-1174-4045-aeea-33a99922e675"))
 (pin "2" (uuid "c0962b92-1787-492a-99b2-a176c1114278"))
 (instances (project "leak_detector" (path "/e45d507e-89de-4df8-84e1-c0d9312b8db6" (reference "J2") (unit 1))))
+	)
+	(rectangle
+		(start 40.64 187.96)
+		(end 170.18 231.14)
+		(stroke
+			(width 0.254)
+			(type dash)
+		)
+		(fill
+			(type none)
+		)
+		(uuid "01b41fe6-2d9b-43da-b133-9fa5ba46a17d")
+	)
+	(text "PUMP SWITCH TO E080 (off this board): UNDER RECONSIDERATION, NOT WIRED"
+		(exclude_from_sim no)
+		(at 41.91 189.23 0)
+		(effects
+			(font
+				(size 1.5 1.5)
+			)
+			(justify left top)
+		)
+		(uuid "9e12c4cc-ec2d-4f0a-87be-4b6c640ace8d")
+	)
+	(text "SW1 = the switch built into the Sauermann Si-1801 condensate pump, a dry contact: closed at rest,\nopens at 64 mm of water in the tank. The pump itself starts at 53 mm and stops at 42 mm.\nOpen loop (high water or a broken wire) = E080 fault E7, compressor stops. No Home Assistant needed.\nSW1 takes 42 V peak at most, class 2 only: measure the E080 terminals before connecting.\nJ3 has a factory jumper: remove it when SW1 goes on. Neither part connects to this board or the XIAO."
+		(exclude_from_sim no)
+		(at 43.18 218.44 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left top)
+		)
+		(uuid "f70ed189-3972-4969-bed3-2b8413ec3b74")
+	)
+	(wire
+		(pts
+			(xy 76.2 205.74) (xy 106.68 205.74)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "92401d52-1e7b-471b-8698-df78fd99c2cb")
+	)
+	(wire
+		(pts
+			(xy 66.04 205.74) (xy 60.96 205.74)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "10154214-56a9-4154-97fc-e61449ef2817")
+	)
+	(wire
+		(pts
+			(xy 60.96 205.74) (xy 60.96 213.36)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "09004d6b-3a7b-418f-b9f6-2f5a92c405b4")
+	)
+	(wire
+		(pts
+			(xy 60.96 213.36) (xy 101.6 213.36)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "2f41cc4b-5620-4c7e-94ca-594c990e6736")
+	)
+	(wire
+		(pts
+			(xy 101.6 213.36) (xy 101.6 208.28)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "8d3e71bd-ad79-4d74-bfdc-69b220c3c27e")
+	)
+	(wire
+		(pts
+			(xy 101.6 208.28) (xy 106.68 208.28)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "4ac34797-d33b-4bdf-9a5c-d7a8f512cee5")
+	)
+	(label "PUMP_AL_NC"
+		(at 83.82 205.74 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left bottom)
+		)
+		(uuid "730e31c3-d5eb-496e-8cec-91ede37d8534")
+	)
+	(label "PUMP_AL_C"
+		(at 83.82 213.36 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left bottom)
+		)
+		(uuid "4c6be140-75d8-4643-a184-072960f463ee")
+	)
+	(symbol (lib_id "leak_detector:FLOAT_SWITCH_NC") (at 71.12 205.74 0) (unit 1) (body_style 1) (exclude_from_sim no) (in_bom no) (on_board no) (in_pos_files yes) (dnp no) (uuid "c58661fa-e217-414e-8976-4eb22ec7b153")
+(property "Reference" "SW1" (at 71.12 199.39 0) (effects (font (size 1.27 1.27))))
+(property "Value" "Si-1801 HIGH LEVEL (NC)" (at 71.12 201.93 0) (effects (font (size 1.27 1.27))))
+(property "Footprint" "" (at 71.12 205.74 0) (hide yes) (effects (font (size 1.27 1.27))))
+(property "Datasheet" "https://hvacquick.com/catalog_files/Sauermann_SI1801_IOM.pdf" (at 71.12 205.74 0) (hide yes) (effects (font (size 1.27 1.27))))
+(property "Description" "High-level safety switch built into the Sauermann Si-1801 condensate pump" (at 71.12 205.74 0) (hide yes) (effects (font (size 1.27 1.27))))
+(property "Role" "existing pump, not a board part; under reconsideration (owner, 2026-12-22), not wired" (at 71.12 205.74 0) (hide yes) (effects (font (size 1.27 1.27))))
+(pin "1" (uuid "06df9caf-c960-4384-9d4a-81999799f7b1"))
+(pin "2" (uuid "045dab0f-198a-4829-b217-cbbbcd285f5b"))
+(instances (project "leak_detector" (path "/e45d507e-89de-4df8-84e1-c0d9312b8db6" (reference "SW1") (unit 1))))
+	)
+	(symbol (lib_id "Connector:Screw_Terminal_01x02") (at 111.76 205.74 0) (unit 1) (body_style 1) (exclude_from_sim no) (in_bom no) (on_board no) (in_pos_files yes) (dnp no) (uuid "ad57a2e1-f68e-4ab6-9da4-775acafda488")
+(property "Reference" "J3" (at 114.3 205.74 0) (effects (font (size 1.27 1.27)) (justify left)))
+(property "Value" "E080 FLOAT SWITCH" (at 114.3 208.28 0) (effects (font (size 1.27 1.27)) (justify left)))
+(property "Footprint" "" (at 111.76 205.74 0) (hide yes) (effects (font (size 1.27 1.27))))
+(property "Datasheet" "" (at 111.76 205.74 0) (hide yes) (effects (font (size 1.27 1.27))))
+(property "Description" "FLOAT SWITCH terminals on the Aprilaire E080 control board" (at 111.76 205.74 0) (hide yes) (effects (font (size 1.27 1.27))))
+(property "Role" "existing dehumidifier, not a board part; factory jumper fitted until SW1 is wired" (at 111.76 205.74 0) (hide yes) (effects (font (size 1.27 1.27))))
+(pin "1" (uuid "1735e249-e691-42ab-b84d-492728000c12"))
+(pin "2" (uuid "f2f50e02-97c2-4b11-847e-f90f9690ba72"))
+(instances (project "leak_detector" (path "/e45d507e-89de-4df8-84e1-c0d9312b8db6" (reference "J3") (unit 1))))
 	)
 	(sheet_instances
 		(path "/"

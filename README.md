@@ -1,6 +1,6 @@
 # Leak Detector — Rev 1 (UNBUILT)
 
-A floor probe beside the basement condensate pump, which the Aprilaire E080 dehumidifier and
+A floor probe beside the basement condensate pump (a Sauermann Si-1801), which the Aprilaire E080 dehumidifier and
 the Navien water heater both drain into. A XIAO ESP32-C3 in a small enclosure near an outlet
 reads a four-bolt probe on the floor through ~4 ft of 2-wire 24 AWG cable.
 
@@ -21,13 +21,17 @@ bell, so stopping the water has to be automatic.
 
 | layer | catches | needs HA? | status |
 |---|---|---|---|
-| Pump high-water switch wired to the E080's float-switch terminals | pump failed, before it overflows | no | **unconfirmed**, see below |
+| Sauermann Si-1801 pump's own high-water switch, wired to the E080's float-switch terminals | pump failed, before it overflows | no | **under reconsideration**, not wired; meter test first, see below |
 | Floor probe → bell | overflow, cracked tank, loose hose | yes | Rev 1, unbuilt |
 | Floor probe WET → E080 plug off | the same, if the switch missed it | yes | not written |
 
-- **Pump switch:** the pump has two unconnected wires (owner, 2026-12-21). That they are a high-water switch is [I]; an ohmmeter that shows no change when the high-water float is raised disproves it. The pump's make and model are not yet known.
-- **E080 terminals:** the crawl-space E080CS manual says to remove the factory jumper between the FLOAT SWITCH terminals and wire them to the pump's normally closed contacts [S: Aprilaire 10015561, PDF p.7]. An open contact shows fault E7 and stops the compressor while the blower runs [S: same, PDF p.11]. The unit here is an E080, manual 10015109, which has not been checked for this, so for this unit it is [I] until those terminals are found on it.
-- **No PCB change:** the switch goes to the E080, not to the XIAO.
+- **Pump switch:** the pump is a Sauermann Si-1801 (owner). Its switch was ruled out and is now being reconsidered (owner, 2026-12-22).
+  - **What the manual says:** a high-level dry contact, supplied normally closed [S: Sauermann N921/04, p.8 and p.9]. It opens at 64 mm of water in the tank; the pump itself starts at 53 mm and stops at 42 mm [S: same, Fig. 4 p.3].
+  - **Rating (US):** class 2 circuits only, 42 V peak at most [S: same, p.9].
+  - **Not proven on this unit:** the pump has two unconnected wires (owner, 2026-12-21). That they are this switch is [I] until the meter test under "Open". The switch can also be re-wired as normally open [S: same, Fig. 11 p.6], which would be the wrong way round here.
+- **E080 terminals:** the E080 manual says to remove the factory jumper between the FLOAT SWITCH terminals and wire a normally closed float switch, or a condensate pump's overflow switch, in its place [S: Aprilaire 10015109, p.9; a later edition, 10016378, says the same on p.12]. An open contact shows fault E7, which clears by itself [S: 10015109, p.25], and stops the compressor while the blower can keep running [S: same, p.26]. A broken wire opens the loop too, so it also stops the compressor [D].
+- **Voltage on those terminals:** neither edition gives it. Measure it before connecting the pump switch, because of the 42 V limit.
+- **No PCB change:** the switch goes to the E080, not to the XIAO. The node schematic shows it as SW1 and J3, both off-board parts.
 - **E080 plug off:** this has to be an interlock inside Home Assistant's dehumidifier package. A separate automation would be undone, because the package's local-control hold turns the plug back on.
 
 **Known limit:** nothing here stops the Navien, which drains to the same pump. If the pump fails while the house is empty, Navien condensate can overflow, and only the bell reports it.
@@ -53,7 +57,7 @@ bell, so stopping the water has to be automatic.
 ## The PCB (owner's layout, 2026-12-21)
 
 - **Size:** 18.02 × 23.14 mm, 2 layers, GND poured on both [M: Edge.Cuts, KiCad 10.0.8].
-- **On this board:** U1 (socketed XIAO), R1–R4, C1, J1, and LED1's socket. E1–E4 and R5 are on the probe board, so this schematic draws them as off-board parts. J2 in the schematic is the cable's pair of ring terminals, not a board part.
+- **On this board:** U1 (socketed XIAO), R1–R4, C1, J1, and LED1's socket. E1–E4 and R5 are on the probe board, so this schematic draws them as off-board parts. J2 in the schematic is the cable's pair of ring terminals, not a board part. SW1 (the pump's switch) and J3 (the E080's terminals) are not board parts either.
 - **J1 = GCT TBC05-02-1-G-G** (2.54 mm, to buy) on KiCad's `TerminalBlock_TE_282834-2` footprint. Pin 1 = PROBE_B (sense side, via R2), pin 2 = PROBE_A (drive side, via R1). The two sides of the probe are interchangeable, so the order only matters for the label.
 - **Mounting:** H1, one 3.5 mm NPTH under U1's centre (`WKC:MountingHole_3.5mm__M3_Screw`), in the schematic since 2026-12-21. It takes a **nylon M3 screw and a nylon standoff**; the standoff height is TBD (owner). The board has to be screwed down before the XIAO is plugged in, because the XIAO covers the hole.
 - **LED1:** plugs into a 1×02 2.54 mm female socket soldered to the board. The LED overlaps only that socket (owner). Its 3D model reaching past the board edge is not a problem.
@@ -149,6 +153,8 @@ History: R4 was 100 Ω in 7094e9d and 1k in 9da1be0 (both for a piezo buzzer, si
   - deleting the E1–E3 trace → DRC reports 1 unconnected item
   - a via joining E3's top and bottom pads → DRC reports `shorting_items`
 
+**Re-checked 2026-12-22, after SW1 and J3 were added to the node schematic (KiCad 10.0.9):** netcheck → 17 nets, 0 mismatches, the same nets as before. ERC → 0 violations, apart from 2 warnings that the owner's `WKC` footprint library was not on that machine. DRC → 0 unconnected, 0 parity issues, 9 warnings (5 silkscreen at the edge, 2 footprints edited from the library, 2 for the missing `WKC` library). The PCB file is unchanged.
+
 **Not verified:** the PCB is not built or ordered, and the firmware has compiled but has never run on hardware. The parts are checked against purchase history only, not a count of what is in the drawer.
 
 ## Fault tests (none run yet)
@@ -163,15 +169,15 @@ Run on the breadboard before ordering the PCB, and again on the installed unit.
 | USB power pulled | HA alert after 5 min `unavailable` |
 | sampling stopped, Wi-Fi still up | stale-reading alert (the counter is Probe Samples; the HA alert is not written) |
 | HA restarted while wet | alarm still raised |
-| pump's high-water float raised, E080 running | compressor stops (only if the pump switch is confirmed) |
+| pump's high-water float raised, E080 running | compressor stops and the E080 shows E7 (only if the pump switch is fitted) |
 | dry floor | silence |
 
 After installation, repeat the water test on a schedule.
 
 ## Open
 
-- **Pump switch:** read the pump's make and model, then measure its two wires with the pump unplugged and no voltage on them, float at rest and raised. It must read closed at rest and open when raised.
-- **E080:** find the float-switch terminals and jumper in manual 10015109 or on the unit.
+- **Pump switch (Sauermann Si-1801):** with the pump unplugged, check that neither of its two loose wires has continuity to any pin of the pump's plug. Then measure across the two wires with the float at rest and raised. It must read closed at rest and open when raised. Anything else means they are not this switch, or it was re-wired as normally open.
+- **E080:** unplug it, find the FLOAT SWITCH terminals and take the jumper off. Then plug it in and measure the voltage between the two terminals. It must be under 42 V peak, which is 29.7 V on a meter's AC range [D: 42/√2] or 42 V on DC. Unplug it again before wiring.
 - **Firmware thresholds:** 1.1 V and 0.4 V are starting values. Set the real ones from the teaspoon tests and the dry log.
 - **J1 fit:** check the GCT part's pins against the footprint's 1.1 mm holes before ordering.
 

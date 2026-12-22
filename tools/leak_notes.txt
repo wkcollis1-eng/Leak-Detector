@@ -11,10 +11,15 @@ gives FAULT.)
 ALARM (owner, 2026-12-21): bell only, no phone push. With nobody home the
 water has to be stopped automatically:
   1. Pump high-water switch -> E080 float-switch terminals, no HA needed.
-     UNCONFIRMED: the pump has two unconnected wires (owner); that they are
-     that switch is [I]. The E080CS manual wires them to the pump's normally
-     closed contacts [S: Aprilaire 10015561 PDF p.7]; the unit here is an
-     E080, manual 10015109, not checked.
+     UNDER RECONSIDERATION (owner, 2026-12-22), NOT WIRED: SW1 and J3 on the
+     node sheet. The pump is a Sauermann Si-1801 (owner). Its high-level
+     switch is a normally closed dry contact [S: Sauermann N921/04 p.8-9]
+     that opens at 64 mm of water; the pump starts at 53 mm and stops at
+     42 mm [S: same, Fig.4 p.3]. That the two unconnected wires are that
+     switch is [I] until metered. US limit: class 2 circuit, 42 V peak
+     [S: same, p.9]; the E080 manual gives no terminal voltage, so measure.
+     E080: remove the FLOAT SWITCH jumper, wire a normally closed switch
+     there; open = fault E7 [S: Aprilaire 10015109 p.9, p.25].
   2. Floor probe WET -> E080 plug off, as an interlock in the HA dehumidifier
      package. Not written.
 
