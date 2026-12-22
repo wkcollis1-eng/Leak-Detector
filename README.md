@@ -66,6 +66,9 @@ bell. **Nothing stops the water automatically yet:** the E080 plug-off below is 
 - **Ways node GND could reach earth:** a USB supply whose output ground is tied to its earth pin, a PC on the USB port, or wires to equipment that is earthed. The CP-22 furnace pump's switch tabs read 9.9 kΩ to its ground (owner's meter), so connecting them to a node would do it. That is one reason the pump switch was dropped.
 - **The firmware cannot see this.** Probe Rest Voltage catches a voltage injected onto the probe, not a resistive leak to earth.
 - **So:** keep node GND floating. Power it from a 2-prong USB supply, or a supply whose USB ground does not connect to its earth pin. Do the wet tests with the real supply and cable.
+- **The supply (owner, 2026-12-22): a 2-prong USB-C block in a GFCI duplex receptacle.** With no earth pin, node GND reaches earth only through the block's internal Y capacitor, about 1.2 to 5.6 MΩ at 60 Hz [D: 1/(2π·60·C) for C = 2.2 nF to 470 pF; C is [I], typical, not read off this block]. In the model, 200 kΩ of water then reads 1.82 to 2.29 V, against 0.51 to 0.95 V with node GND hard-earthed [I: `leakmodel.py`, Y capacitor treated as a resistance]. That coupling is AC, so if it shows at all it shows as hum on Probe Rest Voltage and a STRAY fault, a nuisance rather than a silent miss [I].
+- **Not while tethered to a PC:** a desktop PC on the USB port earths node GND. Do the wet tests on the 2-prong block, not during the first USB flash or a USB log session.
+- **One GFCI for the node and the pump (owner, 2026-12-22: same duplex).** A trip stops the pump and darkens the node together, so the floor probe cannot report the overflow that follows. The node going `unavailable` is then the pump-power alarm: it fires after 5 min, while the tank is still filling, which can be before any water reaches the floor [I: the fill time from the E080 and Navien inflow is not measured]. Kept on purpose: on a separate circuit the node would see the floor go wet only after the overflow, with no earlier warning. Most pump failures (a clogged line, a stuck float, a seized motor) do not trip the GFCI and leave the node running [I]. The `unavailable` alert is not written yet, and without it a trip is silent.
 
 ## The probe board (its own PCB, 2026-12-21)
 
@@ -205,7 +208,7 @@ After installation, repeat the water test on a schedule.
 
 ## Open
 
-- **USB supply for the basement node (owner):** 2-prong or 3-prong, and is its USB ground tied to the earth pin? See Grounding.
+- **The `unavailable` alert, worded as "pump may have lost power":** the node and the Si-1801 share one GFCI duplex (owner, 2026-12-22), so this alert is the only one that fires on a GFCI trip. Write it once the node is adopted and its entity ids exist. See Grounding.
 - **Gerbers:** `kicad/leak_detector-GERBERS.zip` and the `.gbr` files in `kicad/` (untracked) were plotted 2026-12-21 21:47, before the owner's 2026-12-22 layout changes. Plot them again before ordering.
 - **J1 under the XIAO:** check the height clearance (see The PCB).
 - **Firmware thresholds:** 1.1 V and 0.4 V are starting values. Set the real ones from the teaspoon tests and the dry log.
