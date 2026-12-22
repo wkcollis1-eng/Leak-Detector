@@ -151,6 +151,7 @@
 			(effects
 				(font
 					(size 1.27 1.27)
+					(thickness 0.15)
 				)
 			)
 		)
@@ -162,6 +163,7 @@
 			(effects
 				(font
 					(size 1.27 1.27)
+					(thickness 0.15)
 				)
 			)
 		)
@@ -320,6 +322,7 @@
 			(effects
 				(font
 					(size 1.27 1.27)
+					(thickness 0.15)
 				)
 			)
 		)
@@ -331,6 +334,7 @@
 			(effects
 				(font
 					(size 1.27 1.27)
+					(thickness 0.15)
 				)
 			)
 		)
@@ -541,6 +545,7 @@
 			(effects
 				(font
 					(size 1.27 1.27)
+					(thickness 0.15)
 				)
 			)
 		)
@@ -552,6 +557,7 @@
 			(effects
 				(font
 					(size 1.27 1.27)
+					(thickness 0.15)
 				)
 			)
 		)
@@ -698,6 +704,7 @@
 			(effects
 				(font
 					(size 1.27 1.27)
+					(thickness 0.15)
 				)
 			)
 		)
@@ -709,6 +716,7 @@
 			(effects
 				(font
 					(size 1.27 1.27)
+					(thickness 0.15)
 				)
 			)
 		)
@@ -855,6 +863,7 @@
 			(effects
 				(font
 					(size 1.27 1.27)
+					(thickness 0.15)
 				)
 			)
 		)
@@ -866,6 +875,7 @@
 			(effects
 				(font
 					(size 1.27 1.27)
+					(thickness 0.15)
 				)
 			)
 		)
@@ -954,19 +964,20 @@
 		)
 		(embedded_fonts no)
 	)
-	(gr_line
-		(start 131 82.5)
-		(end 166 82.5)
+	(gr_arc
+		(start 131 84.5)
+		(mid 131.585786 83.085786)
+		(end 133 82.5)
 		(stroke
 			(width 0.05)
 			(type default)
 		)
 		(layer "Edge.Cuts")
-		(uuid "94ca4132-8199-4bd4-9ccb-80ccf4c0db3f")
+		(uuid "d44586a7-64a5-4504-a6da-f9bb71b5cbda")
 	)
 	(gr_line
-		(start 131 117.5)
-		(end 131 82.5)
+		(start 131 115.5)
+		(end 131 84.5)
 		(stroke
 			(width 0.05)
 			(type default)
@@ -975,8 +986,50 @@
 		(uuid "42138dd9-e6cf-46a6-bc37-1448179dcba7")
 	)
 	(gr_line
-		(start 166 82.5)
-		(end 166 117.5)
+		(start 133 82.5)
+		(end 164 82.5)
+		(stroke
+			(width 0.05)
+			(type default)
+		)
+		(layer "Edge.Cuts")
+		(uuid "94ca4132-8199-4bd4-9ccb-80ccf4c0db3f")
+	)
+	(gr_arc
+		(start 133 117.5)
+		(mid 131.585786 116.914214)
+		(end 131 115.5)
+		(stroke
+			(width 0.05)
+			(type default)
+		)
+		(layer "Edge.Cuts")
+		(uuid "94d42042-acc7-4ab9-af28-adda5202d09e")
+	)
+	(gr_arc
+		(start 164 82.5)
+		(mid 165.414214 83.085786)
+		(end 166 84.5)
+		(stroke
+			(width 0.05)
+			(type default)
+		)
+		(layer "Edge.Cuts")
+		(uuid "8929aaf5-6dfb-4351-8a91-67cb9b0e1484")
+	)
+	(gr_line
+		(start 164 117.5)
+		(end 133 117.5)
+		(stroke
+			(width 0.05)
+			(type default)
+		)
+		(layer "Edge.Cuts")
+		(uuid "9c1dcd10-a4dc-4533-838c-45af5022b354")
+	)
+	(gr_line
+		(start 166 84.5)
+		(end 166 115.5)
 		(stroke
 			(width 0.05)
 			(type default)
@@ -984,15 +1037,16 @@
 		(layer "Edge.Cuts")
 		(uuid "607b4796-b56e-4925-8ed6-b49da1487e64")
 	)
-	(gr_line
-		(start 166 117.5)
-		(end 131 117.5)
+	(gr_arc
+		(start 166 115.5)
+		(mid 165.414214 116.914214)
+		(end 164 117.5)
 		(stroke
 			(width 0.05)
 			(type default)
 		)
 		(layer "Edge.Cuts")
-		(uuid "9c1dcd10-a4dc-4533-838c-45af5022b354")
+		(uuid "cbe4587f-c1e3-4a4a-9a05-015df366c712")
 	)
 	(gr_text "J1-2"
 		(at 139.7 98.3 0)
@@ -1138,6 +1192,22 @@
 		(uuid "27888778-4cc2-4199-b5fa-ac627c54ab97")
 	)
 	(segment
+		(start 152.31 100)
+		(end 155.420996 105.025842)
+		(width 0.5)
+		(layer "F.Cu")
+		(net "/EOL_A")
+		(uuid "bb90ce39-d497-48fc-9b87-40c6b6988f85")
+	)
+	(segment
+		(start 144.69 100)
+		(end 141.579003 105.025842)
+		(width 0.5)
+		(layer "B.Cu")
+		(net "/EOL_B")
+		(uuid "69e2c01d-7468-42c1-bd5f-869819c0276a")
+	)
+	(segment
 		(start 152.5 96)
 		(end 142.636574 105.863425)
 		(width 0.5)
@@ -1160,22 +1230,6 @@
 		(layer "B.Cu")
 		(net "/LOOP_B")
 		(uuid "d1a4e7f8-cdd6-440b-8234-f0b05decedde")
-	)
-	(segment
-		(start 152.31 100)
-		(end 155.420996 105.025842)
-		(width 0.5)
-		(layer "F.Cu")
-		(net "/EOL_A")
-		(uuid "bb90ce39-d497-48fc-9b87-40c6b6988f85")
-	)
-	(segment
-		(start 144.69 100)
-		(end 141.579003 105.025842)
-		(width 0.5)
-		(layer "B.Cu")
-		(net "/EOL_B")
-		(uuid "69e2c01d-7468-42c1-bd5f-869819c0276a")
 	)
 	(embedded_fonts no)
 )

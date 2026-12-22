@@ -528,7 +528,7 @@
     "last_paths": {
       "idf": "",
       "netlist": "",
-      "plot": "",
+      "plot": "./",
       "specctra_dsn": "",
       "step": "",
       "vrml": ""
@@ -660,8 +660,8 @@
     "subpart_id_separator": 0,
     "top_level_sheets": [
       {
-        "filename": "leak_detector.kicad_sch",
-        "name": "leak_detector",
+        "filename": "leak_probe.kicad_sch",
+        "name": "leak_probe",
         "uuid": "e45d507e-89de-4df8-84e1-c0d9312b8db6"
       }
     ],
