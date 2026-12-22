@@ -3,14 +3,27 @@ DESIGN NOTES (Rev 1, 2026-12-21, UNBUILT)
 Unattended moment: the condensate pump (shared by the Aprilaire E080 and the
 Navien) fails while nobody is home; condensate overflows onto the floor.
 Working at that moment = wet floor -> alarm within ~1 min; node dead -> HA
-alert (unavailable > 5 min); cable cut or probe pulled away -> FAULT, never dry.
+alert (unavailable > 5 min); cable cut or a ring terminal loose -> FAULT, never
+dry. A probe moved or lifted off the floor reads DRY (R5 travels with it), so
+the box is fixed to the floor. (Corrected 2026-12-21: this said "pulled away"
+gives FAULT.)
+
+ALARM (owner, 2026-12-21): bell only, no phone push. With nobody home the
+water has to be stopped automatically:
+  1. Pump high-water switch -> E080 float-switch terminals, no HA needed.
+     UNCONFIRMED: the pump has two unconnected wires (owner); that they are
+     that switch is [I]. The E080CS manual wires them to the pump's normally
+     closed contacts [S: Aprilaire 10015561 PDF p.7]; the unit here is an
+     E080, manual 10015109, not checked.
+  2. Floor probe WET -> E080 plug off, as an interlock in the HA dehumidifier
+     package. Not written.
 
 SENSING (firmware): drive PROBE_DRIVE high ~20 ms every 10 s, read the ADC,
 release. Duty ~0.2 % [D: 20 ms / 10 s] so the anode pin is not eaten by DC
 electrolysis. Between pulses the pin is an input (high-Z).
 
 Divider, 3.3 V drive, Rs = R1+R2 = 2k, Rpd = R3 = 100k, Reol = R5 = 100k [D]:
-  open cable / probe gone : ~0 V           -> FAULT
+  open cable / loose ring : ~0 V           -> FAULT
   dry                     : 1.63 V  [D: 3.3*100/(100+2+100)]
   wet, water ~100 kohm    : 2.17 V  [D: 100k||100k = 50k]  (water R is [I])
   wet, tap water ~10 kohm : saturates (C3 ADC ~2.5 V max at 12 dB) -> WET
@@ -19,19 +32,24 @@ Default thresholds WET > 2.0 V, OPEN < 0.8 V are [I]. WET at 2.0 V sees water
 below ~170 kohm [D: Rpar = 330/2.0 - 102 = 63k; Rw = 63*100/37]; OPEN at 0.8 V
 also flags ~210 kohm of added series resistance (a corroded joint) [D].
 R5 was 1M in 7094e9d (sees ~810 kohm water) but none is on hand; 100k is.
-If E080 condensate does not read above 2.0 V, fit an RNMF14FTC1M00 and
-return to WET > 0.6 V, OPEN < 0.15 V [I].
+WET at 1.8 V would see ~436 kohm [D: Rpar = 81.3k; Rw = 81.3*100/18.7]; the
+dry-floor log decides whether that is safe above the 1.63 V dry reading.
+If E080 condensate does not read above the chosen threshold, fit an
+RNMF14FTC1M00 and return to WET > 0.6 V, OPEN < 0.15 V [I].
 Thresholds become HA number entities set from measurements on THIS floor: a
-teaspoon of real E080 condensate, a teaspoon of tap water, and a 24 h dry log.
+teaspoon of real E080 condensate, one of pump-tank water, one of tap water,
+and a 24 h dry log. A winter dry log does not cover a humid July: re-check.
 E080 condensate is near-distilled [I] and may read far lower than tap water.
 
 Probe (owner, 2026-12-21): two M8 bolts, heads down through the box floor,
-25 mm c-c, heads touching the concrete; washer + ring terminal + nut inside,
-R5 soldered across the two ring terminals, silicone over each hole. Both
+25 mm c-c, heads touching the concrete. Inside, on each bolt: washer, nut,
+cable ring, nut, R5's own ring, nut; silicone over each hole. R5 on its own
+rings makes a loose ring read FAULT; soldered across the cable rings it would
+read dry. Only a wet test proves the bolt faces still conduct. Both
 bolts from one batch: two metals in water make a cell that offsets the ADC.
 Water R ~94 kohm [D: 79.6k * arccosh(25/14); rho 50 kohm-cm and 2 mm film
 are [I]]. 24 AWG is under a 22-16 AWG ring barrel [I]: fold it double or
-solder. At the low side of the pump, where overflow pools first.
+solder. Adjacent to the pump (owner), on the side where poured water runs.
 
 STATUS LED (D10 -> R4 47R -> LED1): heartbeat at idle; fast flash on FAULT
 or WET. A steady-on or dark LED means the firmware is not running.
@@ -43,7 +61,8 @@ VF 2.05 V at ~27 mA is Fig.2 read by eye less 0.15 V spread [I]]. Typical
 pin resistance ~33 / ~16.5 ohm; 16.5 = (3.3-2.64)/40 mA, ESP32-C3
 datasheet v2.5 Table 5-4 p.56 [S]]. LED dissipation <= 59 mW [D].
 
-NOT COVERED: a leak at the Navien's own water fittings or relief valve unless
+NOT COVERED: Navien condensate if the pump fails - nothing here stops it, and
+only the bell reports it. Also a leak at the Navien's own water fittings or relief valve unless
 that water runs to the pump. The SDR water meter LeakNow alarm covers the
 pressurised side, more slowly.
 

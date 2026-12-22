@@ -9,7 +9,28 @@ reads a two-pin probe on the floor through ~4 ft of 2-wire 24 AWG cable.
 
 - **Floor gets wet:** alarm within about a minute.
 - **Node dies:** HA alerts after 5 minutes `unavailable`.
-- **Cable is cut or the probe is pulled away:** reported as FAULT, never as "dry".
+- **Cable is cut or unplugged, or a ring terminal comes loose:** reported as FAULT, never as "dry".
+- **Not detectable:** a probe that is moved or lifted off the floor reads "dry", because R5 travels
+  with it. So the probe box is fixed to the floor. (Until 2026-12-21 this page wrongly said "pulled
+  away" reports FAULT.)
+
+## Layers of protection
+
+The WET alarm is **bell only**, no phone push (owner, 2026-12-21). With nobody home, nobody sees the
+bell, so stopping the water has to be automatic.
+
+| layer | catches | needs HA? | status |
+|---|---|---|---|
+| Pump high-water switch wired to the E080's float-switch terminals | pump failed, before it overflows | no | **unconfirmed**, see below |
+| Floor probe → bell | overflow, cracked tank, loose hose | yes | Rev 1, unbuilt |
+| Floor probe WET → E080 plug off | the same, if the switch missed it | yes | not written |
+
+- **Pump switch:** the pump has two unconnected wires (owner, 2026-12-21). That they are a high-water switch is [I]; an ohmmeter that shows no change when the high-water float is raised disproves it. The pump's make and model are not yet known.
+- **E080 terminals:** the crawl-space E080CS manual says to remove the factory jumper between the FLOAT SWITCH terminals and wire them to the pump's normally closed contacts [S: Aprilaire 10015561, PDF p.7]. An open contact shows fault E7 and stops the compressor while the blower runs [S: same, PDF p.11]. The unit here is an E080, manual 10015109, which has not been checked for this, so for this unit it is [I] until those terminals are found on it.
+- **No PCB change:** the switch goes to the E080, not to the XIAO.
+- **E080 plug off:** this has to be an interlock inside Home Assistant's dehumidifier package. A separate automation would be undone, because the package's local-control hold turns the plug back on.
+
+**Known limit:** nothing here stops the Navien, which drains to the same pump. If the pump fails while the house is empty, Navien condensate can overflow, and only the bell reports it.
 
 ## Files
 
@@ -20,7 +41,7 @@ reads a two-pin probe on the floor through ~4 ft of 2-wire 24 AWG cable.
 | `enclosure/leak_in_box.dxf`, `.pdf` | the node enclosure drawing (owner) |
 | `outputs/leak_detector.pdf` | the schematic as a PDF |
 | `tools/gen_leak.py` | the original generator, adapted from Garage-Door-Controller `gen_gdo.py` |
-| `tools/leak_notes.txt` | the design notes printed on the sheet |
+| `tools/leak_notes.txt` | the design notes; the copy printed on the sheet is older (see Open) |
 | `tools/netcheck.py` | checks the exported netlist against the intended nets; exit 0 only on an exact match. It cannot see E1, E2 or R5 (see Verified) |
 
 ## The PCB (owner's layout, 2026-12-21)
@@ -41,9 +62,12 @@ reads a two-pin probe on the floor through ~4 ft of 2-wire 24 AWG cable.
   - a teaspoon of E080 condensate
   - a teaspoon of tap water
   - a 24 h dry log
+  - water from the pump tank, which is what would overflow
+- **Summer re-check:** a dry log taken in winter does not establish the dry reading in a humid July. Keep logging and re-check the thresholds then.
 - **Sensitivity:** at WET > 2.0 V the probe sees water below about 170 kΩ [D: Rpar = 330/2.0 − 102 = 63k; Rw = 63×100/37].
-- **Why 100k and not 1M:** R5 was 1 MΩ in commit 7094e9d (it would see about 810 kΩ water [D]), but no 1 MΩ is on hand and 100 kΩ is (owner, 2026-12-21). If E080 condensate does not read above 2.0 V in the teaspoon test, fit an RNMF14FTC1M00 and go back to WET > 0.6 V, OPEN < 0.15 V [I].
-- **Electrodes (owner, 2026-12-21):** two M8 bolts from one batch, heads down through the probe box floor, 25 mm center to center, heads touching the concrete. Inside: washer, ring terminal, nut; R5 soldered across the two ring terminals; silicone over each hole. Estimated water resistance about 94 kΩ [D: 79.6k × arccosh(25/14), on [I] inputs ρ ≈ 50 kΩ·cm and a 2 mm film]. Bolts of two different metals would form a cell and offset the reading.
+- **Lower threshold, no parts change:** WET > 1.8 V would see water below about 436 kΩ [D: Rpar = 330/1.8 − 102 = 81.3k; Rw = 81.3×100/18.7]. Dry is 1.63 V, so the dry-floor log decides whether 1.8 V is safe.
+- **Why 100k and not 1M:** R5 was 1 MΩ in commit 7094e9d (it would see about 810 kΩ water [D]), but no 1 MΩ is on hand and 100 kΩ is (owner, 2026-12-21). If E080 condensate does not read above the chosen threshold in the teaspoon test (try 1.8 V first), fit an RNMF14FTC1M00 and go back to WET > 0.6 V, OPEN < 0.15 V [I].
+- **Electrodes (owner, 2026-12-21):** two M8 bolts from one batch, heads down through the probe box floor, 25 mm center to center, heads touching the concrete. Inside, on each bolt: washer, nut, the cable's ring terminal, nut, R5's own ring terminal, nut; silicone over each hole. R5 has its own rings so that a loose ring opens the loop and reads FAULT; soldered across the cable's rings, as first drawn, it would have read "dry". It does not prove the bolt faces still conduct: only a wet test does. Estimated water resistance about 94 kΩ [D: 79.6k × arccosh(25/14), on [I] inputs ρ ≈ 50 kΩ·cm and a 2 mm film]. Bolts of two different metals would form a cell and offset the reading.
 - **Status LED (owner, 2026-12-21):** LED1 on D10 through R4. Heartbeat at idle, fast flash on FAULT or WET. A steady or dark LED means the firmware is not running. This replaces the piezo buzzer (BZ1 and its 1k R4 are gone).
 - **R4 = 47 Ω, for the brightest the LED's ratings allow:** the LTL-4231N is rated 30 mA DC and its brightness rises linearly up to that [S: Lite-On BNS-OD-C131/A4 p.2, Fig.4 p.4]. R4 alone keeps the worst case at 26.6 mA [D: (3.3 − 2.05)/47; VF 2.05 V is [I]]. Typical is about 15 mA at the C3's default 20 mA pad drive, or 19 mA with `drive_strength: 40mA` [I: pin resistance].
 
@@ -57,7 +81,8 @@ reads a two-pin probe on the floor through ~4 ft of 2-wire 24 AWG cable.
 | R4 | 47 Ω | CF14JT47R0 | **not on hand: buy** (availability not checked) |
 | C1 | 10 nF | Vishay K103K10X7RF53L2 | bought |
 | J1 | 2-pos 2.54 mm | GCT TBC05-02-1-G-G | **buy** (owner, 2026-12-21) |
-| E1, E2 | M8 bolt | owner's stock, one batch | on hand (owner) |
+| E1, E2 | M8 bolt | owner's stock, one batch | on hand (owner); must be long enough for three nuts |
+| probe rings | 4 ring terminals for M8 | two for the cable, two for R5 | not confirmed on hand |
 | LED1 | green 3 mm | Lite-On LTL-4231N | bought |
 | LED1 socket | 1×02 2.54 mm female | not named | on the PCB, not in the schematic |
 | H1 | M3 NPTH | nylon M3 screw + nylon standoff, height TBD | owner, 2026-12-21; screw and standoff not in the BOM (H1 is `in_bom no`) |
@@ -77,14 +102,36 @@ History: R4 was 100 Ω in 7094e9d and 1k in 9da1be0 (both for a piezo buzzer, si
 
 **Not verified:** the PCB is not built or ordered, and there is no firmware. The parts are checked against purchase history only, not a count of what is in the drawer (R3/R5 excepted).
 
+## Fault tests (none run yet)
+
+Run on the breadboard before ordering the PCB, and again on the installed unit.
+
+| fault injected | must produce |
+|---|---|
+| water on the floor at the probe | WET within about 1 min |
+| cable cut or unplugged | FAULT |
+| nut on a ring terminal loosened | FAULT |
+| USB power pulled | HA alert after 5 min `unavailable` |
+| sampling stopped, Wi-Fi still up | stale-reading alert (needs a sample counter; not designed yet) |
+| HA restarted while wet | alarm still raised |
+| pump's high-water float raised, E080 running | compressor stops (only if the pump switch is confirmed) |
+| dry floor | silence |
+
+After installation, repeat the water test on a schedule.
+
 ## Open
+
+- **Pump switch:** read the pump's make and model, then measure its two wires with the pump unplugged and no voltage on them, float at rest and raised. It must read closed at rest and open when raised.
+- **E080:** find the float-switch terminals and jumper in manual 10015109 or on the unit.
+- **Schematic sheet:** its printed design notes predate `tools/leak_notes.txt` of 2026-12-21 (KiCad had the sheet open). Paste the new text in, then re-export the PDF. Until then the README and `leak_notes.txt` are right.
+- **J1 fit:** check the GCT part's pins against the footprint's 1.1 mm holes before ordering.
 
 - **PCB:** run Update PCB from Schematic. This deletes E1, E2 and R5 from the board and carries J1's corrected `Pins` field across.
 - **Standoff height:** TBD (owner).
 - **J1:** the GCT TBC05-02-1-G-G is to buy.
 - **R4:** 47 Ω is not on hand.
 - **LED1:** the Würth 151031VS04000 green 3 mm is also in the purchase history; if that is the one fitted, R4 must be re-checked against its datasheet.
-- **Probe position:** exactly where the probe sits at the pump is the owner's call (the low side, where overflow pools first).
+- **Probe position:** adjacent to the pump (owner, 2026-12-21). Pour a little water by the pump to see which side it runs to, and put the probe there.
 - **Not covered:** a leak at the Navien's own water fittings, unless the water runs to the pump.
 
 ## Regenerate and check
