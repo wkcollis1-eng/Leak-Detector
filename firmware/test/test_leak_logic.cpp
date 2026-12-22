@@ -14,27 +14,29 @@ static int bad = 0, total = 0;
 
 static const Reading D = Reading::DRY, W = Reading::WET, O = Reading::OPEN, A = Reading::ADC_FAIL;
 static void feed(Monitor &m, Reading r, int n) { while (n--) m.add(r); }
-static Reading cls(float rest, float drive) { return leak::classify(rest, drive, 2.0f, 0.8f, 0.5f); }
+static Reading cls(float rest, float drive) { return leak::classify(rest, drive, 1.1f, 0.4f, 0.5f); }
 
-// Divider from the README: 3.3 V, R1+R2 = 2k, R3 = 100k, R5 = 100k in parallel with the water.
-static float volts(float water_k) {
-  const float par = 100.0f * water_k / (100.0f + water_k);
+// Divider from the README: 3.3 V, R1+R2 = 2k, R3 = 100k, R5 = 300k in parallel with the water.
+static float volts(float water_k, float r5_k = 300.0f) {
+  const float par = r5_k * water_k / (r5_k + water_k);
   const float v = 3.3f * 100.0f / (par + 2.0f + 100.0f);
   return v > 2.5f ? 2.5f : v;   // the ADC tops out near here
 }
 
 int main() {
   // --- classify ---
-  CHECK(cls(0, 1.634f) == D);
+  CHECK(cls(0, 0.821f) == D);
   CHECK(cls(0, volts(1e9f)) == D);
-  CHECK(cls(0, volts(160)) == W);        // README: WET > 2.0 V sees water below ~170k
-  CHECK(cls(0, volts(190)) == D);
+  CHECK(cls(0, volts(1e9f, 270)) == D);  // README: 270k to 330k also works as R5
+  CHECK(cls(0, volts(1e9f, 330)) == D);
+  CHECK(cls(0, volts(560)) == W);        // README: WET > 1.1 V sees water below ~582k
+  CHECK(cls(0, volts(600)) == D);
   CHECK(cls(0, volts(10)) == W);
   CHECK(cls(0, 2.5f) == W);              // shorted cable: false alarm, not silence
   CHECK(cls(0, 0) == O);
   CHECK(cls(NAN, 1.6f) == A);
   CHECK(cls(0, NAN) == A);
-  CHECK(cls(1.6f, 1.6f) == Reading::STRAY);   // ADC stuck at the dry level must not read dry
+  CHECK(cls(0.82f, 0.82f) == Reading::STRAY);   // ADC stuck at the dry level must not read dry
   CHECK(leak::classify(0, 1.6f, 0.8f, 0.8f, 0.5f) == Reading::BAD_LIMITS);
   CHECK(leak::classify(0, 1.6f, 0.5f, 1.5f, 0.5f) == Reading::BAD_LIMITS);
   CHECK(leak::classify(0, 1.6f, NAN, 0.8f, 0.5f) == Reading::BAD_LIMITS);
@@ -48,7 +50,7 @@ int main() {
   { leak::PulseMean p; for (int i = 0; i < 16; i++) p.add(0.0f); CHECK(cls(0, p.mean()) == O); }
   { leak::PulseMean p; for (int i = 0; i < 16; i++) p.add(i % 2 ? 0.015f : 0.025f);   // open, noisy
     CHECK(cls(0, p.mean()) == O); }
-  { leak::PulseMean p; for (int i = 0; i < 16; i++) p.add(1.634f); CHECK(cls(0, p.mean()) == D); }
+  { leak::PulseMean p; for (int i = 0; i < 16; i++) p.add(0.821f); CHECK(cls(0, p.mean()) == D); }
   { leak::PulseMean p; CHECK(std::isnan(p.mean())); p.add(NAN); p.add(1.6f); CHECK(std::isnan(p.mean())); }
 
   // --- dry floor: silent, and undecided until 5 samples ---

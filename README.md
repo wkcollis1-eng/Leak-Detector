@@ -84,7 +84,7 @@ bell, so stopping the water has to be automatic.
   - water from the pump tank, which is what would overflow
 - **Summer re-check:** a dry log taken in winter does not establish the dry reading in a humid July. Keep logging and re-check the thresholds then.
 - **Sensitivity:** at WET > 1.1 V the probe sees water below about 582 kΩ [D: Rpar = 330/1.1 − 102 = 198k; Rw = 198×300/102].
-- **Firmware not changed yet:** 0.1-draft still starts at WET 2.0 V / OPEN 0.8 V, for the old 100 kΩ. Change it before flashing a node with this probe: a dry probe at 0.82 V would sit on the edge of FAULT, and WET at 2.0 V would miss water above about 80 kΩ [D: Rpar = 63k; Rw = 63×300/237].
+- **Firmware:** `leak-node-common.yaml` starts every node at WET 1.1 V / OPEN 0.4 V since 2026-12-21 (2.0 / 0.8 V before, for the old 100 kΩ). These only seed a new node: after that the values set from Home Assistant are kept in its flash.
 - **Why 300k:** at 100 kΩ (until 2026-12-21) dry read 1.63 V and the probe saw water below about 170 kΩ at WET > 2.0 V [D], a narrow window for near-pure dehumidifier water. 1 MΩ (commit 7094e9d) would see about 810 kΩ at WET > 0.6 V [D], but it is closer to a false alarm on damp concrete, and its dry reading of 0.30 V is close to an open cable's. If distilled water does not read WET, fit one RNMF14FTC1M00 as R5 and use WET > 0.6 V, OPEN < 0.15 V [I].
 - **Electrodes (owner, 2026-12-21):** four M8 bolts from one batch, heads down through the probe box floor, heads touching the concrete, on a 20 mm square. Going clockwise they are E1, E2, E3, E4, so the diagonal pairs are the same side: E1+E3 = PROBE_A, E2+E4 = PROBE_B.
 - **Why four bolts:** estimated water resistance about 28 kΩ [D: ρ/(2πt) × ln(20/(7√2)), on [I] inputs ρ ≈ 50 kΩ·cm and a 2 mm film], against about 94 kΩ for two bolts at 25 mm on the same inputs. Bolts of two different metals would form a cell and offset the reading.
@@ -172,7 +172,7 @@ After installation, repeat the water test on a schedule.
 
 - **Pump switch:** read the pump's make and model, then measure its two wires with the pump unplugged and no voltage on them, float at rest and raised. It must read closed at rest and open when raised.
 - **E080:** find the float-switch terminals and jumper in manual 10015109 or on the unit.
-- **Firmware thresholds:** set WET 1.1 V / OPEN 0.4 V in `leak-node-common.yaml`, with its comments and `test_leak_logic.cpp`, then recompile.
+- **Firmware thresholds:** 1.1 V and 0.4 V are starting values. Set the real ones from the teaspoon tests and the dry log.
 - **J1 fit:** check the GCT part's pins against the footprint's 1.1 mm holes before ordering.
 
 - **Bench check, bolts and nuts fitted, probe dry:** about 300 kΩ between the two cable rings. Without the bolts it reads open, as designed.

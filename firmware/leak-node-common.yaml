@@ -7,15 +7,15 @@
 # own API key. The wet/dry/fault rules are in leak_logic.h (test/ runs them).
 #
 # Board: probe drive D3 = GPIO5 -> R1 1k; sense D1 = GPIO3 (ADC1_CH3) <- R2 1k,
-# with R3 100k and C1 10 nF to GND; LED D10 = GPIO10 -> R4 47R. R5 100k is at
-# the probe, across the two bolts, so a dry probe reads about 1.63 V and an open
-# cable about 0 V [D: README, "How it senses"].
+# with R3 100k and C1 10 nF to GND; LED D10 = GPIO10 -> R4 47R. R5 300k is on
+# the probe board, in series with all four bolts, so a dry probe reads about
+# 0.82 V and an open loop about 0 V [D: README, "How it senses"].
 #
 # THE UNATTENDED MOMENTS THIS FILE IS BUILT FOR
 #   1. The floor gets wet, nobody home. "Leak" turns on at the third wet sample
 #      of the last five: 20 to 30 s after the water bridges the bolts [D: 10 s
 #      samples]. It clears only after five dry samples in a row.
-#   2. The cable is cut, or a ring terminal works loose. That is "Probe Fault",
+#   2. The cable is cut, or a bolt nut loses contact. That is "Probe Fault",
 #      never dry. If the floor was wet at the time, "Leak" stays on as well.
 #   3. The ADC fails, a threshold is mis-set, or a voltage appears on the probe
 #      with the drive off. Also "Probe Fault"; "Probe State" says which.
@@ -38,8 +38,8 @@ substitutions:
   fw_version: "0.1-draft"
   # [I] until measured on each floor (README, "Thresholds"). These only seed a new
   # node: after that the two number entities hold the values, in flash.
-  wet_threshold_init: "2.0"
-  open_threshold_init: "0.8"
+  wet_threshold_init: "1.1"
+  open_threshold_init: "0.4"
   stray_limit: "0.5"      # [I] V with the drive off; "Probe Rest Voltage" shows the real level
 
 esphome:
@@ -166,7 +166,7 @@ sensor:
       entity_category: diagnostic
 
 number:
-  # Ranges cover R5 = 100k (2.0 / 0.8 V) and the 1M fallback (0.6 / 0.15 V).
+  # Ranges cover R5 = 300k (1.1 / 0.4 V) and the 1M fallback (0.6 / 0.15 V).
   # Under 0.2 V apart, the node reports "Bad thresholds" as a Probe Fault.
   - platform: template
     id: wet_threshold
