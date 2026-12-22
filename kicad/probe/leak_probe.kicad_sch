@@ -1,0 +1,769 @@
+(kicad_sch
+	(version 20260306)
+	(generator "eeschema")
+	(generator_version "10.0")
+	(uuid "499fbe06-2185-43b4-a4fa-c8272e2388eb")
+	(paper "A4")
+	(title_block
+		(title "Leak Detector Rev 1 - floor probe board")
+		(date "2026-12-21")
+		(rev "1 - UNBUILT")
+		(company "WKC")
+		(comment 1 "Four M8 bolts on a 20 mm square, 300k end-of-line resistor")
+		(comment 2 "Every bolt is in the loop: a loose nut reads FAULT, never dry")
+	)
+	(lib_symbols
+		(symbol "Connector:Screw_Terminal_01x02"
+			(pin_names
+				(offset 1.016)
+				(hide yes)
+			)
+			(exclude_from_sim no)
+			(in_bom yes)
+			(on_board yes)
+			(in_pos_files yes)
+			(duplicate_pin_numbers_are_jumpers no)
+			(property "Reference" "J"
+				(at 0 2.54 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Value" "Screw_Terminal_01x02"
+				(at 0 -5.08 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Footprint" ""
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Datasheet" ""
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Description" "Generic screw terminal, single row, 01x02, script generated (kicad-library-utils/schlib/autogen/connector/)"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "ki_keywords" "screw terminal"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "ki_fp_filters" "TerminalBlock*:*"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(symbol "Screw_Terminal_01x02_1_1"
+				(rectangle
+					(start -1.27 1.27)
+					(end 1.27 -3.81)
+					(stroke
+						(width 0.254)
+						(type default)
+					)
+					(fill
+						(type background)
+					)
+				)
+				(polyline
+					(pts
+						(xy -0.5334 0.3302) (xy 0.3302 -0.508)
+					)
+					(stroke
+						(width 0.1524)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(polyline
+					(pts
+						(xy -0.5334 -2.2098) (xy 0.3302 -3.048)
+					)
+					(stroke
+						(width 0.1524)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(polyline
+					(pts
+						(xy -0.3556 0.508) (xy 0.508 -0.3302)
+					)
+					(stroke
+						(width 0.1524)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(polyline
+					(pts
+						(xy -0.3556 -2.032) (xy 0.508 -2.8702)
+					)
+					(stroke
+						(width 0.1524)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(circle
+					(center 0 0)
+					(radius 0.635)
+					(stroke
+						(width 0.1524)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(circle
+					(center 0 -2.54)
+					(radius 0.635)
+					(stroke
+						(width 0.1524)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(pin passive line
+					(at -5.08 0 0)
+					(length 3.81)
+					(name "Pin_1"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "1"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin passive line
+					(at -5.08 -2.54 0)
+					(length 3.81)
+					(name "Pin_2"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "2"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+			)
+			(embedded_fonts no)
+		)
+		(symbol "Device:R"
+			(pin_numbers
+				(hide yes)
+			)
+			(pin_names
+				(offset 0)
+			)
+			(exclude_from_sim no)
+			(in_bom yes)
+			(on_board yes)
+			(in_pos_files yes)
+			(duplicate_pin_numbers_are_jumpers no)
+			(property "Reference" "R"
+				(at 2.032 0 90)
+				(show_name no)
+				(do_not_autoplace no)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Value" "R"
+				(at 0 0 90)
+				(show_name no)
+				(do_not_autoplace no)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Footprint" ""
+				(at -1.778 0 90)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Datasheet" ""
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Description" "Resistor"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "ki_keywords" "R res resistor"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "ki_fp_filters" "R_*"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(symbol "R_0_1"
+				(rectangle
+					(start -1.016 -2.54)
+					(end 1.016 2.54)
+					(stroke
+						(width 0.254)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+			)
+			(symbol "R_1_1"
+				(pin passive line
+					(at 0 3.81 270)
+					(length 1.27)
+					(name ""
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "1"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin passive line
+					(at 0 -3.81 90)
+					(length 1.27)
+					(name ""
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "2"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+			)
+			(embedded_fonts no)
+		)
+		(symbol "leak_detector:BOLT_LINK_M8" (pin_names (offset 1.016) (hide yes)) (exclude_from_sim no) (in_bom yes) (on_board yes)
+(property "Reference" "E" (at 0 3.81 0) (effects (font (size 1.27 1.27))))
+(property "Value" "BOLT_LINK_M8" (at 0 -3.81 0) (effects (font (size 1.27 1.27))))
+(property "Footprint" "leak_detector:BoltLink_M8" (at 0 0 0) (hide yes) (effects (font (size 1.27 1.27))))
+(property "Datasheet" "" (at 0 0 0) (hide yes) (effects (font (size 1.27 1.27))))
+(property "Description" "M8 bolt clamping the probe PCB: pad 1 (top) and pad 2 (bottom) are joined only through the bolt and its nuts" (at 0 0 0) (hide yes) (effects (font (size 1.27 1.27))))
+(symbol "BOLT_LINK_M8_0_1"
+(circle (center 0 0) (radius 1.905) (stroke (width 0.254) (type default)) (fill (type background)))
+(circle (center 0 0) (radius 0.762) (stroke (width 0.254) (type default)) (fill (type outline))))
+(symbol "BOLT_LINK_M8_1_1"
+(pin passive line (at -5.08 0 0) (length 3.175) (name "TOP" (effects (font (size 1.27 1.27)))) (number "1" (effects (font (size 1.27 1.27)))))
+(pin passive line (at 5.08 0 180) (length 3.175) (name "BOTTOM" (effects (font (size 1.27 1.27)))) (number "2" (effects (font (size 1.27 1.27))))))
+)
+	)
+	(rectangle
+		(start 66.04 43.18)
+		(end 147.32 83.82)
+		(stroke
+			(width 0.254)
+			(type dash)
+		)
+		(fill
+			(type none)
+		)
+		(uuid "3f5c703d-0c29-40c7-a16c-26a33cf90cb0")
+	)
+	(text "Each bolt joins its top pad (1) to its\nbottom pad (2), so a loose nut opens\nthe loop and reads FAULT. Heads on a\n20 mm square, clockwise E1 E2 E3 E4."
+		(exclude_from_sim no)
+		(at 86.995 61.595 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left top)
+		)
+		(uuid "c9622893-54a7-44db-b334-0967d6dea886")
+	)
+	(text "LEAK PROBE BOARD, 35 x 35 mm, on the floor beside the pump"
+		(exclude_from_sim no)
+		(at 67.31 44.45 0)
+		(effects
+			(font
+				(size 1.5 1.5)
+			)
+			(justify left top)
+		)
+		(uuid "283953ba-631a-4b57-b9f9-fdc0a9b19e41")
+	)
+	(wire
+		(pts
+			(xy 78.74 64.77) (xy 82.55 64.77)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "849b652b-e2bc-4929-a73c-f6ffdba730b1")
+	)
+	(wire
+		(pts
+			(xy 82.55 64.77) (xy 82.55 53.34)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "d59c7df9-6f53-46a4-ae8a-8b4df5f1557f")
+	)
+	(wire
+		(pts
+			(xy 82.55 53.34) (xy 91.44 53.34)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "f3df1ed4-6ef3-40de-8ce2-0a4fc7d96b34")
+	)
+	(wire
+		(pts
+			(xy 78.74 67.31) (xy 82.55 67.31)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "a0df9290-eb53-4420-9091-0b2cb86f9bc8")
+	)
+	(wire
+		(pts
+			(xy 82.55 67.31) (xy 82.55 78.74)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "3a289788-d66b-491d-8a98-8ea075c5b33d")
+	)
+	(wire
+		(pts
+			(xy 82.55 78.74) (xy 91.44 78.74)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "064a1ad4-e45f-4fa2-baaf-8ed960e219ce")
+	)
+	(wire
+		(pts
+			(xy 101.6 53.34) (xy 111.76 53.34)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "b6d54529-cdf5-4b98-99ee-47cda4fcb8d6")
+	)
+	(wire
+		(pts
+			(xy 101.6 78.74) (xy 111.76 78.74)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "12e11cc7-5b82-49e3-853a-1a42b0e875ee")
+	)
+	(wire
+		(pts
+			(xy 121.92 53.34) (xy 129.54 53.34)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "76f1cfb9-813b-4bfe-9c1e-8fe62059e0c2")
+	)
+	(wire
+		(pts
+			(xy 129.54 53.34) (xy 129.54 62.23)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "2f0504be-8002-41d6-9c72-7579ced916b6")
+	)
+	(wire
+		(pts
+			(xy 121.92 78.74) (xy 129.54 78.74)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "194f3841-38ec-4e0a-8eca-f18e7f4dc959")
+	)
+	(wire
+		(pts
+			(xy 129.54 69.85) (xy 129.54 78.74)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "b1866129-4374-4b1c-9ffe-aa622fa3ba0d")
+	)
+	(label "CABLE_A"
+		(at 82.55 53.34 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left bottom)
+		)
+		(uuid "676629b8-02b3-4e94-9cc6-1eb820d50e20")
+	)
+	(label "LOOP_A"
+		(at 102.87 53.34 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left bottom)
+		)
+		(uuid "677d2f88-57b9-4cb9-81dd-3386810333e2")
+	)
+	(label "EOL_A"
+		(at 123.19 53.34 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left bottom)
+		)
+		(uuid "ff1c62e2-a93b-4ab1-b66a-2c5a63471bee")
+	)
+	(label "CABLE_B"
+		(at 82.55 78.74 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left bottom)
+		)
+		(uuid "9f618adc-b71d-495b-a4ac-f0f451c9368b")
+	)
+	(label "LOOP_B"
+		(at 102.87 78.74 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left bottom)
+		)
+		(uuid "69c1826c-0953-45b4-bd80-530ded239204")
+	)
+	(label "EOL_B"
+		(at 123.19 78.74 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left bottom)
+		)
+		(uuid "0957c7e4-71e3-4e8c-a59a-61eb9a634ede")
+	)
+	(symbol
+		(lib_id "Device:R")
+		(at 129.54 66.04 0)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(uuid "c6618e1d-7663-4470-b24e-f6c14ea8330b")
+		(property "Reference" "R5"
+			(at 132.54 64.54 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Value" "300k"
+			(at 132.54 67.54 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Footprint" "Resistor_THT:R_Axial_DIN0207_L6.3mm_D2.5mm_P7.62mm_Horizontal"
+			(at 129.54 66.04 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 129.54 66.04 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" ""
+			(at 129.54 66.04 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "MPN" "300k 1% axial, to buy; 270k to 330k also works. The pads fit 3.6 mm and 6.3 mm bodies"
+			(at 129.54 66.04 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Role" "END-OF-LINE: dry probe ~0.82 V, open cable ~0 V. Was one 100k; 1M in 7094e9d"
+			(at 129.54 66.04 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "9dddac65-772a-460e-9dcb-9212debaa1b6")
+		)
+		(pin "2"
+			(uuid "d220bc5c-cdfb-4df9-aeb2-c3a10ff291f0")
+		)
+		(instances
+			(project "leak_probe"
+				(path "/499fbe06-2185-43b4-a4fa-c8272e2388eb"
+					(reference "R5")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol (lib_id "leak_detector:BOLT_LINK_M8") (at 96.52 53.34 0) (unit 1) (body_style 1) (exclude_from_sim no) (in_bom yes) (on_board yes) (in_pos_files yes) (dnp no) (uuid "13e564e5-5447-4180-9349-95d70492df00")
+(property "Reference" "E1" (at 96.52 50.165 0) (effects (font (size 1.27 1.27))))
+(property "Value" "M8 BOLT" (at 96.52 56.515 0) (effects (font (size 1.27 1.27))))
+(property "Footprint" "leak_detector:BoltLink_M8" (at 96.52 53.34 0) (hide yes) (effects (font (size 1.27 1.27))))
+(property "Datasheet" "" (at 96.52 53.34 0) (hide yes) (effects (font (size 1.27 1.27))))
+(property "Description" "M8 bolt clamping the probe PCB: pad 1 (top) and pad 2 (bottom) are joined only through the bolt and its nuts" (at 96.52 53.34 0) (hide yes) (effects (font (size 1.27 1.27))))
+(property "MPN" "M8 bolt from owner's stock, all four from the same batch (two metals make a battery) - count of four not confirmed" (at 96.52 53.34 0) (hide yes) (effects (font (size 1.27 1.27))))
+(property "Mount" "head down through the box floor, head touching the concrete; inside: washer, nut, PCB, nut (washer under it optional, 14 mm max). Silicone the hole. The current path runs through the bolt, so a loose nut opens the loop" (at 96.52 53.34 0) (hide yes) (effects (font (size 1.27 1.27))))
+(pin "1" (uuid "4c121daa-0044-4639-8ff6-a0e54f0eef44"))
+(pin "2" (uuid "3fd0c6c8-fff9-49d0-b25b-bae632bb9d98"))
+(instances (project "leak_probe" (path "/499fbe06-2185-43b4-a4fa-c8272e2388eb" (reference "E1") (unit 1))))
+	)
+	(symbol (lib_id "leak_detector:BOLT_LINK_M8") (at 116.84 53.34 180) (unit 1) (body_style 1) (exclude_from_sim no) (in_bom yes) (on_board yes) (in_pos_files yes) (dnp no) (uuid "df7421cf-aff1-46d2-9853-5409767441e8")
+(property "Reference" "E3" (at 116.84 50.165 0) (effects (font (size 1.27 1.27))))
+(property "Value" "M8 BOLT" (at 116.84 56.515 0) (effects (font (size 1.27 1.27))))
+(property "Footprint" "leak_detector:BoltLink_M8" (at 116.84 53.34 0) (hide yes) (effects (font (size 1.27 1.27))))
+(property "Datasheet" "" (at 116.84 53.34 0) (hide yes) (effects (font (size 1.27 1.27))))
+(property "Description" "M8 bolt clamping the probe PCB: pad 1 (top) and pad 2 (bottom) are joined only through the bolt and its nuts" (at 116.84 53.34 0) (hide yes) (effects (font (size 1.27 1.27))))
+(property "MPN" "M8 bolt from owner's stock, all four from the same batch (two metals make a battery) - count of four not confirmed" (at 116.84 53.34 0) (hide yes) (effects (font (size 1.27 1.27))))
+(property "Mount" "head down through the box floor, head touching the concrete; inside: washer, nut, PCB, nut (washer under it optional, 14 mm max). Silicone the hole. The current path runs through the bolt, so a loose nut opens the loop" (at 116.84 53.34 0) (hide yes) (effects (font (size 1.27 1.27))))
+(pin "1" (uuid "407fd01c-5d74-4e2e-a934-67f974aedbe8"))
+(pin "2" (uuid "aba30c60-e733-4d4c-a67e-89fe1ccb1159"))
+(instances (project "leak_probe" (path "/499fbe06-2185-43b4-a4fa-c8272e2388eb" (reference "E3") (unit 1))))
+	)
+	(symbol (lib_id "leak_detector:BOLT_LINK_M8") (at 96.52 78.74 0) (unit 1) (body_style 1) (exclude_from_sim no) (in_bom yes) (on_board yes) (in_pos_files yes) (dnp no) (uuid "154c806e-e163-457b-b721-a8f4dad5a22b")
+(property "Reference" "E2" (at 96.52 75.565 0) (effects (font (size 1.27 1.27))))
+(property "Value" "M8 BOLT" (at 96.52 81.915 0) (effects (font (size 1.27 1.27))))
+(property "Footprint" "leak_detector:BoltLink_M8" (at 96.52 78.74 0) (hide yes) (effects (font (size 1.27 1.27))))
+(property "Datasheet" "" (at 96.52 78.74 0) (hide yes) (effects (font (size 1.27 1.27))))
+(property "Description" "M8 bolt clamping the probe PCB: pad 1 (top) and pad 2 (bottom) are joined only through the bolt and its nuts" (at 96.52 78.74 0) (hide yes) (effects (font (size 1.27 1.27))))
+(property "MPN" "M8 bolt from owner's stock, all four from the same batch (two metals make a battery) - count of four not confirmed" (at 96.52 78.74 0) (hide yes) (effects (font (size 1.27 1.27))))
+(property "Mount" "head down through the box floor, head touching the concrete; inside: washer, nut, PCB, nut (washer under it optional, 14 mm max). Silicone the hole. The current path runs through the bolt, so a loose nut opens the loop" (at 96.52 78.74 0) (hide yes) (effects (font (size 1.27 1.27))))
+(pin "1" (uuid "f6f2e756-cd02-44d2-8002-3dbe465d1ce4"))
+(pin "2" (uuid "6ee6f666-d37e-450a-b495-7684325e9fe0"))
+(instances (project "leak_probe" (path "/499fbe06-2185-43b4-a4fa-c8272e2388eb" (reference "E2") (unit 1))))
+	)
+	(symbol (lib_id "leak_detector:BOLT_LINK_M8") (at 116.84 78.74 0) (unit 1) (body_style 1) (exclude_from_sim no) (in_bom yes) (on_board yes) (in_pos_files yes) (dnp no) (uuid "5506dbf7-3927-4438-8210-aefd49cdefc7")
+(property "Reference" "E4" (at 116.84 75.565 0) (effects (font (size 1.27 1.27))))
+(property "Value" "M8 BOLT" (at 116.84 81.915 0) (effects (font (size 1.27 1.27))))
+(property "Footprint" "leak_detector:BoltLink_M8" (at 116.84 78.74 0) (hide yes) (effects (font (size 1.27 1.27))))
+(property "Datasheet" "" (at 116.84 78.74 0) (hide yes) (effects (font (size 1.27 1.27))))
+(property "Description" "M8 bolt clamping the probe PCB: pad 1 (top) and pad 2 (bottom) are joined only through the bolt and its nuts" (at 116.84 78.74 0) (hide yes) (effects (font (size 1.27 1.27))))
+(property "MPN" "M8 bolt from owner's stock, all four from the same batch (two metals make a battery) - count of four not confirmed" (at 116.84 78.74 0) (hide yes) (effects (font (size 1.27 1.27))))
+(property "Mount" "head down through the box floor, head touching the concrete; inside: washer, nut, PCB, nut (washer under it optional, 14 mm max). Silicone the hole. The current path runs through the bolt, so a loose nut opens the loop" (at 116.84 78.74 0) (hide yes) (effects (font (size 1.27 1.27))))
+(pin "1" (uuid "c5ed8609-f269-4fd5-ac40-d1f45bbf08df"))
+(pin "2" (uuid "24f8bfda-b3f9-413b-baa8-c54a78d5fd30"))
+(instances (project "leak_probe" (path "/499fbe06-2185-43b4-a4fa-c8272e2388eb" (reference "E4") (unit 1))))
+	)
+	(symbol (lib_id "Connector:Screw_Terminal_01x02") (at 73.66 67.31 180) (unit 1) (body_style 1) (exclude_from_sim no) (in_bom yes) (on_board no) (in_pos_files yes) (dnp no) (uuid "494521b2-70ca-4e5f-bd08-6560e67b5102")
+(property "Reference" "J2" (at 73.66 60.96 0) (effects (font (size 1.27 1.27))))
+(property "Value" "CABLE RINGS" (at 73.66 71.12 0) (effects (font (size 1.27 1.27))))
+(property "Footprint" "" (at 73.66 67.31 0) (hide yes) (effects (font (size 1.27 1.27))))
+(property "Datasheet" "" (at 73.66 67.31 0) (hide yes) (effects (font (size 1.27 1.27))))
+(property "Description" "" (at 73.66 67.31 0) (hide yes) (effects (font (size 1.27 1.27))))
+(property "MPN" "two crimp ring terminals for an M8 (5/16 in) stud, for the 24 AWG cable - to buy or from stock, not confirmed" (at 73.66 67.31 0) (hide yes) (effects (font (size 1.27 1.27))))
+(property "Role" "the probe end of the cable, not a board part: ring 2 on top of E1 (to J1 pin 2, PROBE_A, drive), ring 1 on top of E2 (to J1 pin 1, PROBE_B, sense)" (at 73.66 67.31 0) (hide yes) (effects (font (size 1.27 1.27))))
+(pin "1" (uuid "01b126a3-5383-4569-9f63-5b3299afd9c5"))
+(pin "2" (uuid "8537733e-1d35-4c53-baa5-2982fd30c8e1"))
+(instances (project "leak_probe" (path "/499fbe06-2185-43b4-a4fa-c8272e2388eb" (reference "J2") (unit 1))))
+	)
+	(text "Bolt stack, from the floor up: head on the concrete, box floor, washer, nut, PCB,\ncable ring (E1 and E2 only), nut. A washer on the PCB: 14 mm OD or less.\nNever plate, solder or bridge a top pad to its bottom pad: that hides a loose nut.\nJ2 = the cable's two ring terminals, not a board part.\nReasons, sums and tags: tools/leak_notes.txt. The node sheet (kicad/leak_detector)\ndraws the same probe as off-board parts: change both together."
+		(exclude_from_sim no)
+		(at 67.31 87.63 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left top)
+		)
+		(uuid "a88747ee-cd53-45c7-adab-b08502b38252")
+	)
+	(sheet_instances
+		(path "/"
+			(page "1")
+		)
+	)
+	(embedded_fonts no)
+)

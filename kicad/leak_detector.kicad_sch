@@ -10,11 +10,24 @@
 		(rev "1 - UNBUILT")
 		(company "WKC")
 		(comment 1 "Pulsed drive D3, sense D1 (ADC1), status LED D10")
-		(comment 2 "End-of-line 100k at the probe: open cable is a fault, never dry")
-		(comment 3 "Thresholds [I] until the condensate and tap-water tests are run")
+		(comment 2 "End-of-line 300k (R5) at the probe: open cable is a fault, never dry")
+		(comment 3 "Thresholds [I] until the distilled, condensate and tap-water tests are run")
 		(comment 4 "Tags [S] [D] [I] [M]")
 	)
 	(lib_symbols
+(symbol "leak_detector:BOLT_LINK_M8" (pin_names (offset 1.016) (hide yes)) (exclude_from_sim no) (in_bom yes) (on_board yes)
+(property "Reference" "E" (at 0 3.81 0) (effects (font (size 1.27 1.27))))
+(property "Value" "BOLT_LINK_M8" (at 0 -3.81 0) (effects (font (size 1.27 1.27))))
+(property "Footprint" "leak_detector:BoltLink_M8" (at 0 0 0) (hide yes) (effects (font (size 1.27 1.27))))
+(property "Datasheet" "" (at 0 0 0) (hide yes) (effects (font (size 1.27 1.27))))
+(property "Description" "M8 bolt clamping the probe PCB: pad 1 (top) and pad 2 (bottom) are joined only through the bolt and its nuts" (at 0 0 0) (hide yes) (effects (font (size 1.27 1.27))))
+(symbol "BOLT_LINK_M8_0_1"
+(circle (center 0 0) (radius 1.905) (stroke (width 0.254) (type default)) (fill (type background)))
+(circle (center 0 0) (radius 0.762) (stroke (width 0.254) (type default)) (fill (type outline))))
+(symbol "BOLT_LINK_M8_1_1"
+(pin passive line (at -5.08 0 0) (length 3.175) (name "TOP" (effects (font (size 1.27 1.27)))) (number "1" (effects (font (size 1.27 1.27)))))
+(pin passive line (at 5.08 0 180) (length 3.175) (name "BOTTOM" (effects (font (size 1.27 1.27)))) (number "2" (effects (font (size 1.27 1.27))))))
+)
 		(symbol "Mechanical:MountingHole"
 			(pin_names
 				(offset 1.016)
@@ -1515,7 +1528,7 @@
 	)
 	(rectangle
 		(start 40.64 119.38)
-		(end 121.92 152.4)
+		(end 121.92 160.02)
 		(stroke
 			(width 0.254)
 			(type dash)
@@ -1525,9 +1538,9 @@
 		)
 		(uuid "b88620de-0229-4238-aacd-4b86770b7152")
 	)
-	(text "PCB NOTES (owner, 2026-12-21):\n- H1 = the M3 NPTH under U1: nylon M3 screw + nylon standoff,\n  height TBD. Screw the board down before fitting the XIAO.\n- LED1 sits in a 1x02 2.54 mm female socket soldered to the board; the LED\n  overlaps only that socket.\n- J1 = GCT TBC05-02-1-G-G (2.54 mm) on the TE 282834-2 footprint.\nE1, E2 and R5 are at the probe (Exclude from board): the PCB carries J1 only."
+	(text "PCB NOTES (owner, 2026-12-21):\n- H1 = the M3 NPTH under U1: nylon M3 screw + nylon standoff,\n  height TBD. Screw the board down before fitting the XIAO.\n- LED1 sits in a 1x02 2.54 mm female socket soldered to the board; the LED\n  overlaps only that socket.\n- J1 = GCT TBC05-02-1-G-G (2.54 mm) on the TE 282834-2 footprint.\n- E1-E4 and R5 are on the probe board, a PCB of its own: project\n  kicad/probe/leak_probe. Change both drawings together.\n- J2 = the cable's two ring terminals, on top of E1 and E2. No board part."
 		(exclude_from_sim no)
-		(at 41.91 160.02 0)
+		(at 41.91 162.56 0)
 		(effects
 			(font
 				(size 1.27 1.27)
@@ -1547,7 +1560,18 @@
 		)
 		(uuid "5ac11b3b-6634-4535-b8b1-61d6ed9e1e1e")
 	)
-	(text "PROBE ENCLOSURE - on the floor beside the condensate pump"
+	(text "Each bolt joins its top pad (1) to its\nbottom pad (2), so a loose nut opens\nthe loop and reads FAULT. Heads on a\n20 mm square, clockwise E1 E2 E3 E4."
+		(exclude_from_sim no)
+		(at 61.595 137.795 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left top)
+		)
+		(uuid "94984f04-1764-4dbf-97e5-11eee08a472c")
+	)
+	(text "PROBE BOARD (own PCB: kicad/probe), beside the pump"
 		(exclude_from_sim no)
 		(at 41.91 120.65 0)
 		(effects
@@ -1558,7 +1582,7 @@
 		)
 		(uuid "b97d8912-17b5-42be-bf90-c4213b1fc5b8")
 	)
-	(text "J1 to E1/E2: the ~4 ft 2-wire 24 AWG cable (PROBE_A, PROBE_B).\nThe nets are joined by the cable, not by a PCB trace."
+	(text "J1 to the probe: ~4 ft 2-wire 24 AWG cable, J1 pin 2 to E1 and J1 pin 1 to E2.\nPROBE_A = CABLE_A and PROBE_B = CABLE_B only once the cable is fitted."
 		(exclude_from_sim no)
 		(at 10.16 110.49 0)
 		(effects
@@ -1569,7 +1593,7 @@
 		)
 		(uuid "bdf57ee2-d701-4831-a86b-2f3af7090cc3")
 	)
-	(text "DESIGN NOTES (Rev 1, 2026-12-21, UNBUILT)\n\nUnattended moment: the condensate pump (shared by the Aprilaire E080 and the\nNavien) fails while nobody is home; condensate overflows onto the floor.\nWorking at that moment = wet floor -> alarm within ~1 min; node dead -> HA\nalert (unavailable > 5 min); cable cut or probe pulled away -> FAULT, never dry.\n\nSENSING (firmware): drive PROBE_DRIVE high ~20 ms every 10 s, read the ADC,\nrelease. Duty ~0.2 % [D: 20 ms / 10 s] so the anode pin is not eaten by DC\nelectrolysis. Between pulses the pin is an input (high-Z).\n\nDivider, 3.3 V drive, Rs = R1+R2 = 2k, Rpd = R3 = 100k, Reol = R5 = 100k [D]:\n  open cable / probe gone : ~0 V           -> FAULT\n  dry                     : 1.63 V  [D: 3.3*100/(100+2+100)]\n  wet, water ~100 kohm    : 2.17 V  [D: 100k||100k = 50k]  (water R is [I])\n  wet, tap water ~10 kohm : saturates (C3 ADC ~2.5 V max at 12 dB) -> WET\n  shorted cable           : ~3.2 V  -> WET (fails toward a false alarm)\nDefault thresholds WET > 2.0 V, OPEN < 0.8 V are [I]. WET at 2.0 V sees water\nbelow ~170 kohm [D: Rpar = 330/2.0 - 102 = 63k; Rw = 63*100/37]; OPEN at 0.8 V\nalso flags ~210 kohm of added series resistance (a corroded joint) [D].\nR5 was 1M in 7094e9d (sees ~810 kohm water) but none is on hand; 100k is.\nIf E080 condensate does not read above 2.0 V, fit an RNMF14FTC1M00 and\nreturn to WET > 0.6 V, OPEN < 0.15 V [I].\nThresholds become HA number entities set from measurements on THIS floor: a\nteaspoon of real E080 condensate, a teaspoon of tap water, and a 24 h dry log.\nE080 condensate is near-distilled [I] and may read far lower than tap water.\n\nProbe (owner, 2026-12-21): two M8 bolts, heads down through the box floor,\n25 mm c-c, heads touching the concrete; washer + ring terminal + nut inside,\nR5 soldered across the two ring terminals, silicone over each hole. Both\nbolts from one batch: two metals in water make a cell that offsets the ADC.\nWater R ~94 kohm [D: 79.6k * arccosh(25/14); rho 50 kohm-cm and 2 mm film\nare [I]]. 24 AWG is under a 22-16 AWG ring barrel [I]: fold it double or\nsolder. At the low side of the pump, where overflow pools first.\n\nSTATUS LED (D10 -> R4 47R -> LED1): heartbeat at idle; fast flash on FAULT\nor WET. A steady-on or dark LED means the firmware is not running.\nLTL-4231N: 30 mA DC max, 120 mW; VF 2.1 typ / 2.6 max at 20 mA [S: Lite-On\nBNS-OD-C131/A4 p.2]; brightness rises linearly to 30 mA (Fig.4, p.4).\nR4 alone holds the worst case under 30 mA: (3.3 - 2.05)/47 = 26.6 mA [D;\nVF 2.05 V at ~27 mA is Fig.2 read by eye less 0.15 V spread [I]]. Typical\n~15 mA at the default 20 mA pad drive, ~19 mA with drive_strength 40mA [I:\npin resistance ~33 / ~16.5 ohm; 16.5 = (3.3-2.64)/40 mA, ESP32-C3\ndatasheet v2.5 Table 5-4 p.56 [S]]. LED dissipation <= 59 mW [D].\n\nNOT COVERED: a leak at the Navien's own water fittings or relief valve unless\nthat water runs to the pump. The SDR water meter LeakNow alarm covers the\npressurised side, more slowly.\n\nPins: D1 GPIO3 ADC1_CH3 sense, D3 GPIO5 drive, D10 GPIO10 LED. None is a\nstrapping pin (C3 straps: GPIO2, GPIO8, GPIO9). At reset GPIO5 is an input,\nso the probe is unpowered until firmware runs."
+	(text "DESIGN NOTES (Rev 1, 2026-12-21, UNBUILT)\n\nUnattended moment: the condensate pump (shared by the Aprilaire E080 and the\nNavien) fails while nobody is home; condensate overflows onto the floor.\nWorking at that moment = wet floor -> alarm within ~1 min; node dead -> HA\nalert (unavailable > 5 min); cable cut or a bolt nut loose -> FAULT, never\ndry. A probe moved or lifted off the floor reads DRY (R5 travels with it), so\nthe box is fixed to the floor. (Corrected 2026-12-21: this said \"pulled away\"\ngives FAULT.)\n\nALARM (owner, 2026-12-21): bell only, no phone push. With nobody home the\nwater has to be stopped automatically:\n  1. Pump high-water switch -> E080 float-switch terminals, no HA needed.\n     UNCONFIRMED: the pump has two unconnected wires (owner); that they are\n     that switch is [I]. The E080CS manual wires them to the pump's normally\n     closed contacts [S: Aprilaire 10015561 PDF p.7]; the unit here is an\n     E080, manual 10015109, not checked.\n  2. Floor probe WET -> E080 plug off, as an interlock in the HA dehumidifier\n     package. Not written.\n\nSENSING (firmware): drive PROBE_DRIVE high ~20 ms every 10 s, read the ADC,\nrelease. Duty ~0.2 % [D: 20 ms / 10 s] so the anode pin is not eaten by DC\nelectrolysis. Between pulses the pin is an input (high-Z).\n\nDivider, 3.3 V drive, Rs = R1+R2 = 2k, Rpd = R3 = 100k,\nReol = R5 = 300k (270k to 330k gives 0.89 to 0.76 V dry) [D]:\n  open cable / loose nut  : ~0 V           -> FAULT\n  dry                     : 0.82 V  [D: 3.3*100/(300+2+100)]\n  wet, water ~100 kohm    : 1.86 V  [D: 300k||100k = 75k]  (water R is [I])\n  wet, tap water ~10 kohm : saturates (C3 ADC ~2.5 V max at 12 dB) -> WET\n  shorted cable           : ~3.2 V  -> WET (fails toward a false alarm)\nThresholds for this divider: WET > 1.1 V, OPEN < 0.4 V, both [I]. WET at 1.1 V\nsees water below ~582 kohm [D: Rpar = 330/1.1 - 102 = 198k; Rw = 198*300/102];\nOPEN at 0.4 V also flags ~423 kohm of added series resistance (a corroded\njoint) [D: 330/0.4 - 402].\nFIRMWARE 0.1-draft STILL STARTS AT 2.0 / 0.8 V, for the old 100k: change it\nbefore flashing a node with this probe. At 0.8 V a dry probe (0.82 V) is on\nthe edge of FAULT.\nWhy 300k: Reol was 100k (dry 1.63 V, saw ~170 kohm at WET 2.0 V), which left a\nnarrow window for near-pure dehumidifier water. 1M (7094e9d) sees ~810 kohm\nat WET 0.6 V but is closer to a false alarm on damp concrete, and its dry\nreading (0.30 V) is close to an open cable's [D].\nThresholds become HA number entities set from measurements on THIS floor: a\nteaspoon of store-bought distilled water (the hard case: about as pure as E080\ncondensate or purer [I]), one of real E080 condensate, one of pump-tank water,\none of tap water, and a 24 h dry log. A winter dry log does not cover a humid\nJuly: re-check. If distilled does not read WET, fit one RNMF14FTC1M00 for\nR5 and use WET > 0.6 V, OPEN < 0.15 V [I].\n\nProbe (owner, 2026-12-21): four M8 bolts, heads down through the box floor,\nheads touching the concrete, on a 20 mm square. Diagonal bolts are the same\nside: E1+E3 drive, E2+E4 sense, so every bolt has two neighbours of the other\nside. They clamp the probe board, a 35 x 35 mm PCB of its own (kicad/probe).\nOn each bolt: washer, nut, PCB, nut. The cable's two ring terminals go on top of\nE1 and E2, under the top nut. Every bolt has a top pad and a bottom pad\nthat the board does NOT join; only the bolt and its nuts do. The loop is\n  cable ring -> E1 -> E3 -> R5 -> E4 -> E2 -> cable ring\nthrough all four bolts, so a loose nut or a broken trace reads FAULT, never\ndry. A washer on the PCB must be 14 mm OD or less. Do not plate, solder or\nbridge a top pad to its bottom pad: that hides a loose nut.\nOnly a wet test proves the bolt heads still conduct to the water.\nAll four bolts from one batch: two metals in water make a cell that offsets\nthe ADC. Water R ~28 kohm [D: rho/(2 pi t) * ln(20/(7*sqrt 2)); rho 50 kohm-cm\nand 2 mm film are [I]]; two bolts at 25 mm were ~94 kohm on the same inputs.\nSilicone each bolt hole. Adjacent to the pump (owner), where poured water runs.\n\nSTATUS LED (D10 -> R4 47R -> LED1): heartbeat at idle; fast flash on FAULT\nor WET. A steady-on or dark LED means the firmware is not running.\nLTL-4231N: 30 mA DC max, 120 mW; VF 2.1 typ / 2.6 max at 20 mA [S: Lite-On\nBNS-OD-C131/A4 p.2]; brightness rises linearly to 30 mA (Fig.4, p.4).\nR4 alone holds the worst case under 30 mA: (3.3 - 2.05)/47 = 26.6 mA [D;\nVF 2.05 V at ~27 mA is Fig.2 read by eye less 0.15 V spread [I]]. Typical\n~15 mA at the default 20 mA pad drive, ~19 mA with drive_strength 40mA [I:\npin resistance ~33 / ~16.5 ohm; 16.5 = (3.3-2.64)/40 mA, ESP32-C3\ndatasheet v2.5 Table 5-4 p.56 [S]]. LED dissipation <= 59 mW [D].\n\nNOT COVERED: Navien condensate if the pump fails - nothing here stops it, and\nonly the bell reports it. Also a leak at the Navien's own water fittings or relief valve unless\nthat water runs to the pump. The SDR water meter LeakNow alarm covers the\npressurised side, more slowly.\n\nPins: D1 GPIO3 ADC1_CH3 sense, D3 GPIO5 drive, D10 GPIO10 LED. None is a\nstrapping pin (C3 straps: GPIO2, GPIO8, GPIO9). At reset GPIO5 is an input,\nso the probe is unpowered until firmware runs."
 		(exclude_from_sim no)
 		(at 180.34 35.56 0)
 		(effects
@@ -1671,13 +1695,183 @@
 	)
 	(wire
 		(pts
-			(xy 55.88 129.54) (xy 55.88 132.08)
+			(xy 53.34 140.97) (xy 57.15 140.97)
 		)
 		(stroke
 			(width 0)
 			(type default)
 		)
-		(uuid "1086021e-fdf9-4f0c-8093-5c5346682108")
+		(uuid "fc69e2e1-45be-410a-bff7-c72a3dc0c34e")
+	)
+	(wire
+		(pts
+			(xy 57.15 140.97) (xy 57.15 129.54)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "9f7f7ead-8f09-4230-b91d-df93330e862b")
+	)
+	(wire
+		(pts
+			(xy 57.15 129.54) (xy 66.04 129.54)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "8c42bc17-5ef4-40b9-9f22-398d85980a38")
+	)
+	(wire
+		(pts
+			(xy 53.34 143.51) (xy 57.15 143.51)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "4d6491b1-a4de-4b7b-ac40-14be578e3ae3")
+	)
+	(wire
+		(pts
+			(xy 57.15 143.51) (xy 57.15 154.94)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "321b6453-033f-430a-ab3f-ce4ee7d3faed")
+	)
+	(wire
+		(pts
+			(xy 57.15 154.94) (xy 66.04 154.94)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "4405ecfd-aeb5-4c61-999d-e8ee720018e4")
+	)
+	(wire
+		(pts
+			(xy 76.2 129.54) (xy 86.36 129.54)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "d15618ea-84d2-4847-8bf6-122307c3ade1")
+	)
+	(wire
+		(pts
+			(xy 76.2 154.94) (xy 86.36 154.94)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "fa21178f-b2c2-440d-a651-1edf9cdd2869")
+	)
+	(wire
+		(pts
+			(xy 96.52 129.54) (xy 104.14 129.54)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "59af7408-b841-422e-af1b-0b7ed3082c3b")
+	)
+	(wire
+		(pts
+			(xy 104.14 129.54) (xy 104.14 138.43)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "13298bfe-6565-4d61-ab27-2f4ea43c4bd6")
+	)
+	(wire
+		(pts
+			(xy 96.52 154.94) (xy 104.14 154.94)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "52ce615b-dfd3-4478-aa7c-f4e1aa8c440b")
+	)
+	(wire
+		(pts
+			(xy 104.14 146.05) (xy 104.14 154.94)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "c2ac975c-3949-4e65-8d40-d356155d5aa9")
+	)
+	(label "CABLE_A"
+		(at 57.15 129.54 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left bottom)
+		)
+		(uuid "051ea87b-363e-4b97-8666-8b27cdeec6df")
+	)
+	(label "LOOP_A"
+		(at 77.47 129.54 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left bottom)
+		)
+		(uuid "dbdeea7f-a6a8-4cc4-b6ab-c5da038116e9")
+	)
+	(label "EOL_A"
+		(at 97.79 129.54 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left bottom)
+		)
+		(uuid "525a0632-5dd3-4c13-95dc-69bf689fbbe7")
+	)
+	(label "CABLE_B"
+		(at 57.15 154.94 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left bottom)
+		)
+		(uuid "5993e176-2109-4f6a-84ab-265f9007ce58")
+	)
+	(label "LOOP_B"
+		(at 77.47 154.94 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left bottom)
+		)
+		(uuid "8fc99c03-a19d-41e9-a6b6-70bf9c414216")
+	)
+	(label "EOL_B"
+		(at 97.79 154.94 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left bottom)
+		)
+		(uuid "4efb7983-4b17-4997-8833-8bcf24df05a6")
 	)
 	(wire
 		(pts
@@ -1761,16 +1955,6 @@
 	)
 	(wire
 		(pts
-			(xy 104.14 138.43) (xy 104.14 140.97)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "708dec8b-38eb-469a-b87a-082c3b66a2f3")
-	)
-	(wire
-		(pts
 			(xy 68.58 71.12) (xy 68.58 74.93)
 		)
 		(stroke
@@ -1801,16 +1985,6 @@
 	)
 	(wire
 		(pts
-			(xy 81.28 129.54) (xy 81.28 132.08)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "a6edc5ea-2a69-487d-912a-f3cef477e2bf")
-	)
-	(wire
-		(pts
 			(xy 30.48 60.96) (xy 22.86 60.96)
 		)
 		(stroke
@@ -1818,16 +1992,6 @@
 			(type default)
 		)
 		(uuid "bb858578-49cf-44d6-a37c-8a291b9e3c05")
-	)
-	(wire
-		(pts
-			(xy 104.14 130.81) (xy 104.14 128.27)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "bfcb4bd6-b992-460c-9141-aca3511ac8c8")
 	)
 	(wire
 		(pts
@@ -1869,16 +2033,6 @@
 		)
 		(uuid "f6d0c1a0-05a9-404d-bd90-aa1b67d61dd8")
 	)
-	(label "PROBE_B"
-		(at 81.28 132.08 0)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-			(justify left bottom)
-		)
-		(uuid "20d6aa03-9251-417d-ad96-93a31a6c246f")
-	)
 	(label "PROBE_A"
 		(at 22.86 63.5 180)
 		(effects
@@ -1910,26 +2064,6 @@
 		(uuid "964b6c8b-8315-4303-86b7-d2118d34a2e8")
 	)
 	(label "PROBE_B"
-		(at 104.14 140.97 0)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-			(justify left bottom)
-		)
-		(uuid "9c0be725-b2b1-44d1-b491-9b3ba8ef8252")
-	)
-	(label "PROBE_A"
-		(at 55.88 132.08 0)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-			(justify left bottom)
-		)
-		(uuid "a144d892-0b3d-4b4b-8e30-0daa429d69ca")
-	)
-	(label "PROBE_B"
 		(at 22.86 60.96 180)
 		(effects
 			(font
@@ -1938,16 +2072,6 @@
 			(justify right bottom)
 		)
 		(uuid "a4b86620-4cd0-4876-a857-df552d338966")
-	)
-	(label "PROBE_A"
-		(at 104.14 128.27 0)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-			(justify left bottom)
-		)
-		(uuid "a88c4b02-7bef-4655-9074-9a854922f7c1")
 	)
 	(label "PROBE_B"
 		(at 36.83 71.12 180)
@@ -2079,7 +2203,7 @@
 	)
 	(symbol
 		(lib_id "Device:R")
-		(at 104.14 134.62 0)
+		(at 104.14 142.24 0)
 		(unit 1)
 		(body_style 1)
 		(exclude_from_sim no)
@@ -2089,7 +2213,7 @@
 		(dnp no)
 		(uuid "0d1b2a39-d1bb-4ad0-beef-253817e6b108")
 		(property "Reference" "R5"
-			(at 107.14 133.12 0)
+			(at 107.14 140.74 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -2099,8 +2223,8 @@
 				(justify left)
 			)
 		)
-		(property "Value" "100k"
-			(at 107.14 136.12 0)
+		(property "Value" "300k"
+			(at 107.14 143.74 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -2110,8 +2234,8 @@
 				(justify left)
 			)
 		)
-		(property "Footprint" "Resistor_THT:R_Axial_DIN0204_L3.6mm_D1.6mm_P5.08mm_Horizontal"
-			(at 104.14 134.62 0)
+		(property "Footprint" "Resistor_THT:R_Axial_DIN0207_L6.3mm_D2.5mm_P7.62mm_Horizontal"
+			(at 104.14 142.24 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -2122,7 +2246,7 @@
 			)
 		)
 		(property "Datasheet" ""
-			(at 104.14 134.62 0)
+			(at 104.14 142.24 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -2133,7 +2257,7 @@
 			)
 		)
 		(property "Description" ""
-			(at 104.14 134.62 0)
+			(at 104.14 142.24 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -2142,8 +2266,8 @@
 				)
 			)
 		)
-		(property "MPN" "RNMF14FTC100K - on hand (owner, 2026-12-21)"
-			(at 104.14 134.62 0)
+		(property "MPN" "300k 1% axial, to buy; 270k to 330k also works. The pads fit 3.6 mm and 6.3 mm bodies"
+			(at 104.14 142.24 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -2153,8 +2277,8 @@
 				)
 			)
 		)
-		(property "Role" "END-OF-LINE: dry probe reads ~1.63 V, open cable ~0 V. Solder across the two ring terminals inside the box. Was 1M in 7094e9d"
-			(at 104.14 134.62 0)
+		(property "Role" "END-OF-LINE: dry probe ~0.82 V, open cable ~0 V. Was one 100k; 1M in 7094e9d"
+			(at 104.14 142.24 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -2718,105 +2842,6 @@
 		)
 	)
 	(symbol
-		(lib_id "Mechanical:MountingHole_Pad")
-		(at 55.88 127 0)
-		(unit 1)
-		(body_style 1)
-		(exclude_from_sim no)
-		(in_bom yes)
-		(on_board no)
-		(in_pos_files yes)
-		(dnp no)
-		(uuid "88fb0edf-8f48-4255-bab3-7700be19c713")
-		(property "Reference" "E1"
-			(at 58.88 125 0)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(justify left)
-			)
-		)
-		(property "Value" "M8 BOLT"
-			(at 58.88 127.5 0)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(justify left)
-			)
-		)
-		(property "Footprint" "MountingHole:MountingHole_8.4mm_M8_Pad"
-			(at 55.88 127 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Datasheet" ""
-			(at 55.88 127 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Description" ""
-			(at 55.88 127 0)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "MPN" "M8 bolt from owner's stock, both from the same batch (two metals make a battery) - on hand (owner, 2026-12-21)"
-			(at 55.88 127 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Mount" "head down through the enclosure floor, head touching the concrete; washer + ring terminal + nut inside; 25 mm c-c; silicone the hole"
-			(at 55.88 127 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(pin "1"
-			(uuid "f6c11c51-673f-400e-90e8-2c865ca316dd")
-		)
-		(instances
-			(project "leak_detector"
-				(path "/e45d507e-89de-4df8-84e1-c0d9312b8db6"
-					(reference "E1")
-					(unit 1)
-				)
-			)
-		)
-	)
-	(symbol
 		(lib_id "Device:LED")
 		(at 154.94 83.82 90)
 		(unit 1)
@@ -3115,105 +3140,6 @@
 			(project "leak_detector"
 				(path "/e45d507e-89de-4df8-84e1-c0d9312b8db6"
 					(reference "R1")
-					(unit 1)
-				)
-			)
-		)
-	)
-	(symbol
-		(lib_id "Mechanical:MountingHole_Pad")
-		(at 81.28 127 0)
-		(unit 1)
-		(body_style 1)
-		(exclude_from_sim no)
-		(in_bom yes)
-		(on_board no)
-		(in_pos_files yes)
-		(dnp no)
-		(uuid "9cf98e65-8935-405e-a58e-350231972e1c")
-		(property "Reference" "E2"
-			(at 84.28 125 0)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(justify left)
-			)
-		)
-		(property "Value" "M8 BOLT"
-			(at 84.28 127.5 0)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(justify left)
-			)
-		)
-		(property "Footprint" "MountingHole:MountingHole_8.4mm_M8_Pad"
-			(at 81.28 127 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Datasheet" ""
-			(at 81.28 127 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Description" ""
-			(at 81.28 127 0)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "MPN" "M8 bolt from owner's stock, both from the same batch (two metals make a battery) - on hand (owner, 2026-12-21)"
-			(at 81.28 127 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Mount" "head down through the enclosure floor, head touching the concrete; washer + ring terminal + nut inside; 25 mm c-c; silicone the hole"
-			(at 81.28 127 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(pin "1"
-			(uuid "5a2d067b-7fc1-4fcf-9048-1714728b94f7")
-		)
-		(instances
-			(project "leak_detector"
-				(path "/e45d507e-89de-4df8-84e1-c0d9312b8db6"
-					(reference "E2")
 					(unit 1)
 				)
 			)
@@ -3635,6 +3561,66 @@
 				)
 			)
 		)
+	)
+	(symbol (lib_id "leak_detector:BOLT_LINK_M8") (at 71.12 129.54 0) (unit 1) (body_style 1) (exclude_from_sim no) (in_bom yes) (on_board no) (in_pos_files yes) (dnp no) (uuid "070aa988-f520-4e35-a0b5-3a874accadd1")
+(property "Reference" "E1" (at 71.12 126.365 0) (effects (font (size 1.27 1.27))))
+(property "Value" "M8 BOLT" (at 71.12 132.715 0) (effects (font (size 1.27 1.27))))
+(property "Footprint" "leak_detector:BoltLink_M8" (at 71.12 129.54 0) (hide yes) (effects (font (size 1.27 1.27))))
+(property "Datasheet" "" (at 71.12 129.54 0) (hide yes) (effects (font (size 1.27 1.27))))
+(property "Description" "M8 bolt clamping the probe PCB: pad 1 (top) and pad 2 (bottom) are joined only through the bolt and its nuts" (at 71.12 129.54 0) (hide yes) (effects (font (size 1.27 1.27))))
+(property "MPN" "M8 bolt from owner's stock, all four from the same batch (two metals make a battery) - count of four not confirmed" (at 71.12 129.54 0) (hide yes) (effects (font (size 1.27 1.27))))
+(property "Mount" "head down through the box floor, head touching the concrete; inside: washer, nut, PCB, nut (washer under it optional, 14 mm max). Silicone the hole. The current path runs through the bolt, so a loose nut opens the loop" (at 71.12 129.54 0) (hide yes) (effects (font (size 1.27 1.27))))
+(pin "1" (uuid "081e4fd8-dae7-4bb4-927f-5f0c6b023530"))
+(pin "2" (uuid "6f62ff14-8334-456a-a51a-37e81bb4bf79"))
+(instances (project "leak_detector" (path "/e45d507e-89de-4df8-84e1-c0d9312b8db6" (reference "E1") (unit 1))))
+	)
+	(symbol (lib_id "leak_detector:BOLT_LINK_M8") (at 91.44 129.54 180) (unit 1) (body_style 1) (exclude_from_sim no) (in_bom yes) (on_board no) (in_pos_files yes) (dnp no) (uuid "0c02fcba-2e30-4688-9ac2-1cbebcdc6501")
+(property "Reference" "E3" (at 91.44 126.365 0) (effects (font (size 1.27 1.27))))
+(property "Value" "M8 BOLT" (at 91.44 132.715 0) (effects (font (size 1.27 1.27))))
+(property "Footprint" "leak_detector:BoltLink_M8" (at 91.44 129.54 0) (hide yes) (effects (font (size 1.27 1.27))))
+(property "Datasheet" "" (at 91.44 129.54 0) (hide yes) (effects (font (size 1.27 1.27))))
+(property "Description" "M8 bolt clamping the probe PCB: pad 1 (top) and pad 2 (bottom) are joined only through the bolt and its nuts" (at 91.44 129.54 0) (hide yes) (effects (font (size 1.27 1.27))))
+(property "MPN" "M8 bolt from owner's stock, all four from the same batch (two metals make a battery) - count of four not confirmed" (at 91.44 129.54 0) (hide yes) (effects (font (size 1.27 1.27))))
+(property "Mount" "head down through the box floor, head touching the concrete; inside: washer, nut, PCB, nut (washer under it optional, 14 mm max). Silicone the hole. The current path runs through the bolt, so a loose nut opens the loop" (at 91.44 129.54 0) (hide yes) (effects (font (size 1.27 1.27))))
+(pin "1" (uuid "88650b73-35ba-4dcf-b4a5-be9ec263096b"))
+(pin "2" (uuid "06b518f4-4630-423b-a2a7-de64dc7d7cae"))
+(instances (project "leak_detector" (path "/e45d507e-89de-4df8-84e1-c0d9312b8db6" (reference "E3") (unit 1))))
+	)
+	(symbol (lib_id "leak_detector:BOLT_LINK_M8") (at 71.12 154.94 0) (unit 1) (body_style 1) (exclude_from_sim no) (in_bom yes) (on_board no) (in_pos_files yes) (dnp no) (uuid "720c74ef-ad6a-43a9-9d4b-fc5159f4b0aa")
+(property "Reference" "E2" (at 71.12 151.765 0) (effects (font (size 1.27 1.27))))
+(property "Value" "M8 BOLT" (at 71.12 158.115 0) (effects (font (size 1.27 1.27))))
+(property "Footprint" "leak_detector:BoltLink_M8" (at 71.12 154.94 0) (hide yes) (effects (font (size 1.27 1.27))))
+(property "Datasheet" "" (at 71.12 154.94 0) (hide yes) (effects (font (size 1.27 1.27))))
+(property "Description" "M8 bolt clamping the probe PCB: pad 1 (top) and pad 2 (bottom) are joined only through the bolt and its nuts" (at 71.12 154.94 0) (hide yes) (effects (font (size 1.27 1.27))))
+(property "MPN" "M8 bolt from owner's stock, all four from the same batch (two metals make a battery) - count of four not confirmed" (at 71.12 154.94 0) (hide yes) (effects (font (size 1.27 1.27))))
+(property "Mount" "head down through the box floor, head touching the concrete; inside: washer, nut, PCB, nut (washer under it optional, 14 mm max). Silicone the hole. The current path runs through the bolt, so a loose nut opens the loop" (at 71.12 154.94 0) (hide yes) (effects (font (size 1.27 1.27))))
+(pin "1" (uuid "0b5fdf23-0b85-426d-aca9-9dc573c0da85"))
+(pin "2" (uuid "72ae86a3-33b9-4ab2-80b2-d9ecbfe89b3e"))
+(instances (project "leak_detector" (path "/e45d507e-89de-4df8-84e1-c0d9312b8db6" (reference "E2") (unit 1))))
+	)
+	(symbol (lib_id "leak_detector:BOLT_LINK_M8") (at 91.44 154.94 0) (unit 1) (body_style 1) (exclude_from_sim no) (in_bom yes) (on_board no) (in_pos_files yes) (dnp no) (uuid "85564502-ed30-4ebf-9491-1258b1db9512")
+(property "Reference" "E4" (at 91.44 151.765 0) (effects (font (size 1.27 1.27))))
+(property "Value" "M8 BOLT" (at 91.44 158.115 0) (effects (font (size 1.27 1.27))))
+(property "Footprint" "leak_detector:BoltLink_M8" (at 91.44 154.94 0) (hide yes) (effects (font (size 1.27 1.27))))
+(property "Datasheet" "" (at 91.44 154.94 0) (hide yes) (effects (font (size 1.27 1.27))))
+(property "Description" "M8 bolt clamping the probe PCB: pad 1 (top) and pad 2 (bottom) are joined only through the bolt and its nuts" (at 91.44 154.94 0) (hide yes) (effects (font (size 1.27 1.27))))
+(property "MPN" "M8 bolt from owner's stock, all four from the same batch (two metals make a battery) - count of four not confirmed" (at 91.44 154.94 0) (hide yes) (effects (font (size 1.27 1.27))))
+(property "Mount" "head down through the box floor, head touching the concrete; inside: washer, nut, PCB, nut (washer under it optional, 14 mm max). Silicone the hole. The current path runs through the bolt, so a loose nut opens the loop" (at 91.44 154.94 0) (hide yes) (effects (font (size 1.27 1.27))))
+(pin "1" (uuid "0fbdec12-f5c5-4ce2-bb98-47afc1bbcf1f"))
+(pin "2" (uuid "1437a125-22f8-4c0b-bc18-516c60707600"))
+(instances (project "leak_detector" (path "/e45d507e-89de-4df8-84e1-c0d9312b8db6" (reference "E4") (unit 1))))
+	)
+	(symbol (lib_id "Connector:Screw_Terminal_01x02") (at 48.26 143.51 180) (unit 1) (body_style 1) (exclude_from_sim no) (in_bom yes) (on_board no) (in_pos_files yes) (dnp no) (uuid "308d6722-9c00-432f-9027-0467ebfd4884")
+(property "Reference" "J2" (at 48.26 137.16 0) (effects (font (size 1.27 1.27))))
+(property "Value" "CABLE RINGS" (at 48.26 147.32 0) (effects (font (size 1.27 1.27))))
+(property "Footprint" "" (at 48.26 143.51 0) (hide yes) (effects (font (size 1.27 1.27))))
+(property "Datasheet" "" (at 48.26 143.51 0) (hide yes) (effects (font (size 1.27 1.27))))
+(property "Description" "" (at 48.26 143.51 0) (hide yes) (effects (font (size 1.27 1.27))))
+(property "MPN" "two crimp ring terminals for an M8 (5/16 in) stud, for the 24 AWG cable - to buy or from stock, not confirmed" (at 48.26 143.51 0) (hide yes) (effects (font (size 1.27 1.27))))
+(property "Role" "the probe end of the cable, not a board part: ring 2 on top of E1 (to J1 pin 2, PROBE_A, drive), ring 1 on top of E2 (to J1 pin 1, PROBE_B, sense)" (at 48.26 143.51 0) (hide yes) (effects (font (size 1.27 1.27))))
+(pin "1" (uuid "82143421-1174-4045-aeea-33a99922e675"))
+(pin "2" (uuid "c0962b92-1787-492a-99b2-a176c1114278"))
+(instances (project "leak_detector" (path "/e45d507e-89de-4df8-84e1-c0d9312b8db6" (reference "J2") (unit 1))))
 	)
 	(sheet_instances
 		(path "/"

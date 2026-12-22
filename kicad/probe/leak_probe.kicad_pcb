@@ -1,0 +1,1181 @@
+(kicad_pcb
+	(version 20260206)
+	(generator "pcbnew")
+	(generator_version "10.0")
+	(general
+		(thickness 1.6)
+		(legacy_teardrops no)
+	)
+	(paper "A4")
+	(title_block
+		(title "Leak Detector Rev 1 - floor probe board")
+		(date "2026-12-21")
+		(rev "1 - UNBUILT")
+		(company "WKC")
+	)
+	(layers
+		(0 "F.Cu" signal)
+		(2 "B.Cu" signal)
+		(9 "F.Adhes" user "F.Adhesive")
+		(11 "B.Adhes" user "B.Adhesive")
+		(13 "F.Paste" user)
+		(15 "B.Paste" user)
+		(5 "F.SilkS" user "F.Silkscreen")
+		(7 "B.SilkS" user "B.Silkscreen")
+		(1 "F.Mask" user)
+		(3 "B.Mask" user)
+		(17 "Dwgs.User" user "User.Drawings")
+		(19 "Cmts.User" user "User.Comments")
+		(21 "Eco1.User" user "User.Eco1")
+		(23 "Eco2.User" user "User.Eco2")
+		(25 "Edge.Cuts" user)
+		(27 "Margin" user)
+		(31 "F.CrtYd" user "F.Courtyard")
+		(29 "B.CrtYd" user "B.Courtyard")
+		(35 "F.Fab" user)
+		(33 "B.Fab" user)
+		(39 "User.1" user)
+		(41 "User.2" user)
+		(43 "User.3" user)
+		(45 "User.4" user)
+	)
+	(setup
+		(pad_to_mask_clearance 0)
+		(allow_soldermask_bridges_in_footprints no)
+		(tenting
+			(front yes)
+			(back yes)
+		)
+		(covering
+			(front no)
+			(back no)
+		)
+		(plugging
+			(front no)
+			(back no)
+		)
+		(capping no)
+		(filling no)
+		(pcbplotparams
+			(layerselection 0x00000000_00000000_55555555_5755f5ff)
+			(plot_on_all_layers_selection 0x00000000_00000000_00000000_00000000)
+			(disableapertmacros no)
+			(usegerberextensions no)
+			(usegerberattributes yes)
+			(usegerberadvancedattributes yes)
+			(creategerberjobfile yes)
+			(dashed_line_dash_ratio 12)
+			(dashed_line_gap_ratio 3)
+			(svgprecision 4)
+			(plotframeref no)
+			(mode 1)
+			(useauxorigin no)
+			(pdf_front_fp_property_popups yes)
+			(pdf_back_fp_property_popups yes)
+			(pdf_metadata yes)
+			(pdf_single_document no)
+			(dxfpolygonmode yes)
+			(dxfimperialunits yes)
+			(dxfusepcbnewfont yes)
+			(psnegative no)
+			(psa4output no)
+			(plot_black_and_white yes)
+			(sketchpadsonfab no)
+			(plotpadnumbers no)
+			(hidednponfab no)
+			(sketchdnponfab yes)
+			(crossoutdnponfab yes)
+			(subtractmaskfromsilk no)
+			(outputformat 1)
+			(mirror no)
+			(drillshape 1)
+			(scaleselection 1)
+			(outputdirectory "")
+		)
+	)
+	(footprint "leak_detector:BoltLink_M8"
+		(layer "F.Cu")
+		(uuid "0728af3d-0bc0-4243-b2b0-c53f39a158d8")
+		(at 138.5 90)
+		(descr "M8 bolt clamping the probe PCB: pad 1 (top) and pad 2 (bottom) are joined only through the bolt and its nuts. 8.4 mm NPTH, rings 9.4-14.0 mm")
+		(tags "M8 bolt probe")
+		(property "Reference" "E1"
+			(at -2.6 8.3 0)
+			(layer "F.SilkS")
+			(uuid "45d76a90-18ec-4f7a-8fae-736e3d7f857c")
+			(effects
+				(font
+					(size 1 1)
+					(thickness 0.15)
+				)
+			)
+		)
+		(property "Value" "M8 BOLT"
+			(at 0 8 0)
+			(layer "F.Fab")
+			(uuid "a422d582-e80b-487a-bfa1-95b7ccfdaa2a")
+			(effects
+				(font
+					(size 1 1)
+					(thickness 0.15)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 0 0 0)
+			(layer "F.Fab")
+			(hide yes)
+			(uuid "465192d5-1161-4a45-99a0-f3ccbcf8b633")
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" "M8 bolt clamping the probe PCB: pad 1 (top) and pad 2 (bottom) are joined only through the bolt and its nuts"
+			(at 0 0 0)
+			(layer "F.Fab")
+			(hide yes)
+			(uuid "85de42ec-94c8-49c2-bc88-5f0a560e07a7")
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "MPN" "M8 bolt from owner's stock, all four from the same batch (two metals make a battery) - count of four not confirmed"
+			(at 0 0 0)
+			(layer "F.Fab")
+			(hide yes)
+			(uuid "d2ebb263-ff0c-43e7-a94d-da556da2985b")
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Mount" "head down through the box floor, head touching the concrete; inside: washer, nut, PCB, nut (washer under it optional, 14 mm max). Silicone the hole. The current path runs through the bolt, so a loose nut opens the loop"
+			(at 0 0 0)
+			(layer "F.Fab")
+			(hide yes)
+			(uuid "6b934887-618d-4e95-a4af-efbdca87c547")
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(path "/13e564e5-5447-4180-9349-95d70492df00")
+		(sheetname "/")
+		(sheetfile "leak_probe.kicad_sch")
+		(attr through_hole)
+		(duplicate_pad_numbers_are_jumpers no)
+		(fp_circle
+			(center 0 0)
+			(end 7.25 0)
+			(stroke
+				(width 0.05)
+				(type solid)
+			)
+			(fill no)
+			(layer "B.CrtYd")
+			(uuid "8e6be301-af78-49b2-815e-c1bd6073dc95")
+		)
+		(fp_circle
+			(center 0 0)
+			(end 7.25 0)
+			(stroke
+				(width 0.05)
+				(type solid)
+			)
+			(fill no)
+			(layer "F.CrtYd")
+			(uuid "04abfbcd-f8cc-439c-a0a2-305cdef4849b")
+		)
+		(fp_circle
+			(center 0 0)
+			(end 6.5 0)
+			(stroke
+				(width 0.1)
+				(type solid)
+			)
+			(fill no)
+			(layer "F.Fab")
+			(uuid "5658187d-20a6-4ee3-ba8d-8e9b38c9d306")
+		)
+		(pad "" np_thru_hole circle
+			(at 0 0)
+			(size 8.4 8.4)
+			(drill 8.4)
+			(layers "*.Cu" "*.Mask")
+			(uuid "c56c3f2f-fc54-493f-b53e-6a50c63b6fab")
+		)
+		(pad "1" smd custom
+			(at 5.85 0)
+			(size 2 2)
+			(layers "F.Cu" "F.Mask")
+			(net "/CABLE_A")
+			(options
+				(clearance outline)
+				(anchor circle)
+			)
+			(primitives
+				(gr_circle
+					(center -5.85 0)
+					(end 0 0)
+					(width 2.3)
+					(fill no)
+				)
+			)
+			(uuid "e63852c2-676b-4125-af4f-97d2d21c85c1")
+		)
+		(pad "2" smd custom
+			(at 5.85 0)
+			(size 2 2)
+			(layers "B.Cu" "B.Mask")
+			(net "/LOOP_A")
+			(options
+				(clearance outline)
+				(anchor circle)
+			)
+			(primitives
+				(gr_circle
+					(center -5.85 0)
+					(end 0 0)
+					(width 2.3)
+					(fill no)
+				)
+			)
+			(uuid "1c561e22-9e29-4fa8-82ea-37160cec4068")
+		)
+		(embedded_fonts no)
+	)
+	(footprint "Resistor_THT:R_Axial_DIN0207_L6.3mm_D2.5mm_P7.62mm_Horizontal"
+		(layer "F.Cu")
+		(uuid "6e2dcf8b-5762-4855-b500-f99b8b3dbd22")
+		(at 152.31 100 180)
+		(descr "Resistor, Axial_DIN0207 series, Axial, Horizontal, pin pitch=7.62mm, 0.25W = 1/4W, length*diameter=6.3*2.5mm^2, http://cdn-reichelt.de/documents/datenblatt/B400/1_4W%23YAG.pdf")
+		(tags "Resistor Axial_DIN0207 series Axial Horizontal pin pitch 7.62mm 0.25W = 1/4W length 6.3mm diameter 2.5mm")
+		(property "Reference" "R5"
+			(at 3.81 2.5 180)
+			(layer "F.SilkS")
+			(uuid "de9b5833-0ce9-4432-9cc7-4002b85f2ab8")
+			(effects
+				(font
+					(size 1 1)
+					(thickness 0.15)
+				)
+			)
+		)
+		(property "Value" "300k"
+			(at 3.81 2.37 180)
+			(layer "F.Fab")
+			(uuid "749da611-840f-4406-a36e-113718647ee1")
+			(effects
+				(font
+					(size 1 1)
+					(thickness 0.15)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 0 0 180)
+			(layer "F.Fab")
+			(hide yes)
+			(uuid "2b363bdf-963d-403c-827b-f7dba5adba29")
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" ""
+			(at 0 0 180)
+			(layer "F.Fab")
+			(hide yes)
+			(uuid "3583f48a-6da2-4d3c-aae0-69ec091af21c")
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "KiLib_Generator" "resistor/THT"
+			(at 0 0 180)
+			(layer "F.SilkS")
+			(hide yes)
+			(uuid "bb7f185f-2598-487b-8471-e5d4a1cc3f2a")
+			(effects
+				(font
+					(size 1 1)
+					(thickness 0.15)
+				)
+			)
+		)
+		(property "MPN" "300k 1% axial, to buy; 270k to 330k also works. The pads fit 3.6 mm and 6.3 mm bodies"
+			(at 0 0 180)
+			(layer "F.Fab")
+			(hide yes)
+			(uuid "9ab96867-22bc-45ac-8ea8-5d01223bbc0e")
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Role" "END-OF-LINE: dry probe ~0.82 V, open cable ~0 V. Was one 100k; 1M in 7094e9d"
+			(at 0 0 180)
+			(layer "F.Fab")
+			(hide yes)
+			(uuid "088d0681-ee4e-4ca3-9c03-726b47448563")
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(path "/c6618e1d-7663-4470-b24e-f6c14ea8330b")
+		(sheetname "/")
+		(sheetfile "leak_probe.kicad_sch")
+		(attr through_hole)
+		(duplicate_pad_numbers_are_jumpers no)
+		(fp_line
+			(start 7.08 1.37)
+			(end 7.08 1.04)
+			(stroke
+				(width 0.12)
+				(type solid)
+			)
+			(layer "F.SilkS")
+			(uuid "aaca7b7b-d863-4028-aaa7-27f6f0a4b9b9")
+		)
+		(fp_line
+			(start 7.08 -1.37)
+			(end 7.08 -1.04)
+			(stroke
+				(width 0.12)
+				(type solid)
+			)
+			(layer "F.SilkS")
+			(uuid "67f0086c-cbf9-4721-acc8-8ac36a918066")
+		)
+		(fp_line
+			(start 0.54 1.37)
+			(end 7.08 1.37)
+			(stroke
+				(width 0.12)
+				(type solid)
+			)
+			(layer "F.SilkS")
+			(uuid "89167f5c-c73f-40b8-8018-1d0493917cf4")
+		)
+		(fp_line
+			(start 0.54 1.04)
+			(end 0.54 1.37)
+			(stroke
+				(width 0.12)
+				(type solid)
+			)
+			(layer "F.SilkS")
+			(uuid "cc9feb5d-d927-4233-a337-40967cc0a653")
+		)
+		(fp_line
+			(start 0.54 -1.04)
+			(end 0.54 -1.37)
+			(stroke
+				(width 0.12)
+				(type solid)
+			)
+			(layer "F.SilkS")
+			(uuid "5d46a5e1-2041-47e6-ab97-416c184de96d")
+		)
+		(fp_line
+			(start 0.54 -1.37)
+			(end 7.08 -1.37)
+			(stroke
+				(width 0.12)
+				(type solid)
+			)
+			(layer "F.SilkS")
+			(uuid "5bb1db3a-1f6a-4ea6-aae9-d0713cbcb794")
+		)
+		(fp_rect
+			(start -1.05 -1.5)
+			(end 8.67 1.5)
+			(stroke
+				(width 0.05)
+				(type solid)
+			)
+			(fill no)
+			(layer "F.CrtYd")
+			(uuid "ac5e9d6a-8fd9-46c4-acbb-edc24cb0ce90")
+		)
+		(fp_line
+			(start 7.62 0)
+			(end 6.96 0)
+			(stroke
+				(width 0.1)
+				(type solid)
+			)
+			(layer "F.Fab")
+			(uuid "3f19a3a5-8c43-426e-aa2c-e47b89850372")
+		)
+		(fp_line
+			(start 0 0)
+			(end 0.66 0)
+			(stroke
+				(width 0.1)
+				(type solid)
+			)
+			(layer "F.Fab")
+			(uuid "ac54d658-8b93-40bf-a7ad-05c016f62f38")
+		)
+		(fp_rect
+			(start 0.66 -1.25)
+			(end 6.96 1.25)
+			(stroke
+				(width 0.1)
+				(type solid)
+			)
+			(fill no)
+			(layer "F.Fab")
+			(uuid "d67f3c4f-d0ac-403c-900d-48e7409a61d9")
+		)
+		(fp_text user "${REFERENCE}"
+			(at 3.81 0 180)
+			(layer "F.Fab")
+			(uuid "c490629a-265b-491d-b590-d0bbb1963c4d")
+			(effects
+				(font
+					(size 1 1)
+					(thickness 0.15)
+				)
+			)
+		)
+		(pad "1" thru_hole circle
+			(at 0 0 180)
+			(size 1.6 1.6)
+			(drill 0.8)
+			(layers "*.Cu" "*.Mask")
+			(remove_unused_layers no)
+			(net "/EOL_A")
+			(uuid "d8d103e3-a6d3-422d-bc18-5ca58b7c809c")
+		)
+		(pad "2" thru_hole circle
+			(at 7.62 0 180)
+			(size 1.6 1.6)
+			(drill 0.8)
+			(layers "*.Cu" "*.Mask")
+			(remove_unused_layers no)
+			(net "/EOL_B")
+			(uuid "f8ff9c08-62e5-40c4-94f2-d0cfcd7d7af4")
+		)
+		(embedded_fonts no)
+		(model "${KICAD10_3DMODEL_DIR}/Resistor_THT.3dshapes/R_Axial_DIN0207_L6.3mm_D2.5mm_P7.62mm_Horizontal.step"
+			(offset
+				(xyz 0 0 0)
+			)
+			(scale
+				(xyz 1 1 1)
+			)
+			(rotate
+				(xyz 0 0 0)
+			)
+		)
+	)
+	(footprint "leak_detector:BoltLink_M8"
+		(layer "F.Cu")
+		(uuid "aaf1e008-8470-409f-98e7-f13211de8e0a")
+		(at 158.5 90)
+		(descr "M8 bolt clamping the probe PCB: pad 1 (top) and pad 2 (bottom) are joined only through the bolt and its nuts. 8.4 mm NPTH, rings 9.4-14.0 mm")
+		(tags "M8 bolt probe")
+		(property "Reference" "E2"
+			(at -1 8.3 0)
+			(layer "F.SilkS")
+			(uuid "8b402347-c577-403a-9397-e2e361cb6965")
+			(effects
+				(font
+					(size 1 1)
+					(thickness 0.15)
+				)
+			)
+		)
+		(property "Value" "M8 BOLT"
+			(at 0 8 0)
+			(layer "F.Fab")
+			(uuid "98a97225-c99c-4e1c-a20d-2d25389f4ab5")
+			(effects
+				(font
+					(size 1 1)
+					(thickness 0.15)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 0 0 0)
+			(layer "F.Fab")
+			(hide yes)
+			(uuid "9ba6a295-73cc-4524-9619-08b9beae6502")
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" "M8 bolt clamping the probe PCB: pad 1 (top) and pad 2 (bottom) are joined only through the bolt and its nuts"
+			(at 0 0 0)
+			(layer "F.Fab")
+			(hide yes)
+			(uuid "a6a49d25-77c8-40b5-a5a7-38472f056a9b")
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "MPN" "M8 bolt from owner's stock, all four from the same batch (two metals make a battery) - count of four not confirmed"
+			(at 0 0 0)
+			(layer "F.Fab")
+			(hide yes)
+			(uuid "6bf7912b-931c-459c-a3c6-b7e8ef2ec0ae")
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Mount" "head down through the box floor, head touching the concrete; inside: washer, nut, PCB, nut (washer under it optional, 14 mm max). Silicone the hole. The current path runs through the bolt, so a loose nut opens the loop"
+			(at 0 0 0)
+			(layer "F.Fab")
+			(hide yes)
+			(uuid "ff313a54-6911-4bf9-8155-388746a884ee")
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(path "/154c806e-e163-457b-b721-a8f4dad5a22b")
+		(sheetname "/")
+		(sheetfile "leak_probe.kicad_sch")
+		(attr through_hole)
+		(duplicate_pad_numbers_are_jumpers no)
+		(fp_circle
+			(center 0 0)
+			(end 7.25 0)
+			(stroke
+				(width 0.05)
+				(type solid)
+			)
+			(fill no)
+			(layer "B.CrtYd")
+			(uuid "2faf7a12-7a68-4cc7-a346-b2321b698d83")
+		)
+		(fp_circle
+			(center 0 0)
+			(end 7.25 0)
+			(stroke
+				(width 0.05)
+				(type solid)
+			)
+			(fill no)
+			(layer "F.CrtYd")
+			(uuid "b1fd6c76-96f4-4702-a3e9-489dc9a4d2ae")
+		)
+		(fp_circle
+			(center 0 0)
+			(end 6.5 0)
+			(stroke
+				(width 0.1)
+				(type solid)
+			)
+			(fill no)
+			(layer "F.Fab")
+			(uuid "b6ab2580-5cce-4c64-ac0a-903b000f7c1b")
+		)
+		(pad "" np_thru_hole circle
+			(at 0 0)
+			(size 8.4 8.4)
+			(drill 8.4)
+			(layers "*.Cu" "*.Mask")
+			(uuid "dc0e4826-6605-47ce-96e0-890171f5d22f")
+		)
+		(pad "1" smd custom
+			(at 5.85 0)
+			(size 2 2)
+			(layers "F.Cu" "F.Mask")
+			(net "/CABLE_B")
+			(options
+				(clearance outline)
+				(anchor circle)
+			)
+			(primitives
+				(gr_circle
+					(center -5.85 0)
+					(end 0 0)
+					(width 2.3)
+					(fill no)
+				)
+			)
+			(uuid "7a40a532-905b-4844-ad78-2e284db3fa15")
+		)
+		(pad "2" smd custom
+			(at 5.85 0)
+			(size 2 2)
+			(layers "B.Cu" "B.Mask")
+			(net "/LOOP_B")
+			(options
+				(clearance outline)
+				(anchor circle)
+			)
+			(primitives
+				(gr_circle
+					(center -5.85 0)
+					(end 0 0)
+					(width 2.3)
+					(fill no)
+				)
+			)
+			(uuid "73e7798b-8f12-4cb1-af8e-f31eabd1e6b4")
+		)
+		(embedded_fonts no)
+	)
+	(footprint "leak_detector:BoltLink_M8"
+		(layer "F.Cu")
+		(uuid "bd1894e9-cafa-46f6-b1c4-42d5e39ac35c")
+		(at 138.5 110)
+		(descr "M8 bolt clamping the probe PCB: pad 1 (top) and pad 2 (bottom) are joined only through the bolt and its nuts. 8.4 mm NPTH, rings 9.4-14.0 mm")
+		(tags "M8 bolt probe")
+		(property "Reference" "E4"
+			(at 0 -8.3 0)
+			(layer "F.SilkS")
+			(uuid "fb50b18f-b20c-4612-8554-793bb6415a6e")
+			(effects
+				(font
+					(size 1 1)
+					(thickness 0.15)
+				)
+			)
+		)
+		(property "Value" "M8 BOLT"
+			(at 0 8 0)
+			(layer "F.Fab")
+			(uuid "9962e226-a44b-4b00-ad1f-04d0e8ee833a")
+			(effects
+				(font
+					(size 1 1)
+					(thickness 0.15)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 0 0 0)
+			(layer "F.Fab")
+			(hide yes)
+			(uuid "19604930-7591-4578-9d87-fac57a38651a")
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" "M8 bolt clamping the probe PCB: pad 1 (top) and pad 2 (bottom) are joined only through the bolt and its nuts"
+			(at 0 0 0)
+			(layer "F.Fab")
+			(hide yes)
+			(uuid "ef175f26-9d0e-4410-adf7-14a9132c5533")
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "MPN" "M8 bolt from owner's stock, all four from the same batch (two metals make a battery) - count of four not confirmed"
+			(at 0 0 0)
+			(layer "F.Fab")
+			(hide yes)
+			(uuid "9299d8e5-f446-4c48-bdba-4183b12dc0a8")
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Mount" "head down through the box floor, head touching the concrete; inside: washer, nut, PCB, nut (washer under it optional, 14 mm max). Silicone the hole. The current path runs through the bolt, so a loose nut opens the loop"
+			(at 0 0 0)
+			(layer "F.Fab")
+			(hide yes)
+			(uuid "51136ac2-1a71-4da1-a885-136474e9b626")
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(path "/5506dbf7-3927-4438-8210-aefd49cdefc7")
+		(sheetname "/")
+		(sheetfile "leak_probe.kicad_sch")
+		(attr through_hole)
+		(duplicate_pad_numbers_are_jumpers no)
+		(fp_circle
+			(center 0 0)
+			(end 7.25 0)
+			(stroke
+				(width 0.05)
+				(type solid)
+			)
+			(fill no)
+			(layer "B.CrtYd")
+			(uuid "d6dc57f1-a94e-42cd-898c-77536df33d85")
+		)
+		(fp_circle
+			(center 0 0)
+			(end 7.25 0)
+			(stroke
+				(width 0.05)
+				(type solid)
+			)
+			(fill no)
+			(layer "F.CrtYd")
+			(uuid "32b1c64d-8729-4cc7-b72a-39dbc4284d77")
+		)
+		(fp_circle
+			(center 0 0)
+			(end 6.5 0)
+			(stroke
+				(width 0.1)
+				(type solid)
+			)
+			(fill no)
+			(layer "F.Fab")
+			(uuid "7777c549-2eed-4bde-a2e0-6ced466f2dcf")
+		)
+		(pad "" np_thru_hole circle
+			(at 0 0)
+			(size 8.4 8.4)
+			(drill 8.4)
+			(layers "*.Cu" "*.Mask")
+			(uuid "e0f32eba-cca3-4523-bc1f-9c29a94c709c")
+		)
+		(pad "1" smd custom
+			(at 5.85 0)
+			(size 2 2)
+			(layers "F.Cu" "F.Mask")
+			(net "/LOOP_B")
+			(options
+				(clearance outline)
+				(anchor circle)
+			)
+			(primitives
+				(gr_circle
+					(center -5.85 0)
+					(end 0 0)
+					(width 2.3)
+					(fill no)
+				)
+			)
+			(uuid "9bbda67f-747d-4dcc-b731-9d68b1b09eef")
+		)
+		(pad "2" smd custom
+			(at 5.85 0)
+			(size 2 2)
+			(layers "B.Cu" "B.Mask")
+			(net "/EOL_B")
+			(options
+				(clearance outline)
+				(anchor circle)
+			)
+			(primitives
+				(gr_circle
+					(center -5.85 0)
+					(end 0 0)
+					(width 2.3)
+					(fill no)
+				)
+			)
+			(uuid "680431a6-6c45-45ab-b8d1-63d5c94debf3")
+		)
+		(embedded_fonts no)
+	)
+	(footprint "leak_detector:BoltLink_M8"
+		(layer "F.Cu")
+		(uuid "df245d32-d8fb-46f5-9768-d9f03793561e")
+		(at 158.5 110)
+		(descr "M8 bolt clamping the probe PCB: pad 1 (top) and pad 2 (bottom) are joined only through the bolt and its nuts. 8.4 mm NPTH, rings 9.4-14.0 mm")
+		(tags "M8 bolt probe")
+		(property "Reference" "E3"
+			(at 0 -8.3 0)
+			(layer "F.SilkS")
+			(uuid "ca6cdf77-66c9-4990-ba56-9bec8310b83b")
+			(effects
+				(font
+					(size 1 1)
+					(thickness 0.15)
+				)
+			)
+		)
+		(property "Value" "M8 BOLT"
+			(at 0 8 0)
+			(layer "F.Fab")
+			(uuid "fa9f6ef5-0959-4357-a1c9-914dec7b9391")
+			(effects
+				(font
+					(size 1 1)
+					(thickness 0.15)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 0 0 0)
+			(layer "F.Fab")
+			(hide yes)
+			(uuid "0a87dfa7-e208-4f94-a7ef-e1da29aa2042")
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" "M8 bolt clamping the probe PCB: pad 1 (top) and pad 2 (bottom) are joined only through the bolt and its nuts"
+			(at 0 0 0)
+			(layer "F.Fab")
+			(hide yes)
+			(uuid "9dd76584-8c45-476e-9139-233042871bb1")
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "MPN" "M8 bolt from owner's stock, all four from the same batch (two metals make a battery) - count of four not confirmed"
+			(at 0 0 0)
+			(layer "F.Fab")
+			(hide yes)
+			(uuid "1cb5da45-1968-4630-a2b8-161316b2227c")
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Mount" "head down through the box floor, head touching the concrete; inside: washer, nut, PCB, nut (washer under it optional, 14 mm max). Silicone the hole. The current path runs through the bolt, so a loose nut opens the loop"
+			(at 0 0 0)
+			(layer "F.Fab")
+			(hide yes)
+			(uuid "b8226ef7-18cc-4753-853f-ae6b01b2adc8")
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(path "/df7421cf-aff1-46d2-9853-5409767441e8")
+		(sheetname "/")
+		(sheetfile "leak_probe.kicad_sch")
+		(attr through_hole)
+		(duplicate_pad_numbers_are_jumpers no)
+		(fp_circle
+			(center 0 0)
+			(end 7.25 0)
+			(stroke
+				(width 0.05)
+				(type solid)
+			)
+			(fill no)
+			(layer "B.CrtYd")
+			(uuid "2e992834-0480-48d7-bbcf-434d965639f0")
+		)
+		(fp_circle
+			(center 0 0)
+			(end 7.25 0)
+			(stroke
+				(width 0.05)
+				(type solid)
+			)
+			(fill no)
+			(layer "F.CrtYd")
+			(uuid "e5bd3f99-7447-4988-bafb-1ac063b116ed")
+		)
+		(fp_circle
+			(center 0 0)
+			(end 6.5 0)
+			(stroke
+				(width 0.1)
+				(type solid)
+			)
+			(fill no)
+			(layer "F.Fab")
+			(uuid "1c3ad4a6-48b0-4b91-b5f1-d9f12bf16403")
+		)
+		(pad "" np_thru_hole circle
+			(at 0 0)
+			(size 8.4 8.4)
+			(drill 8.4)
+			(layers "*.Cu" "*.Mask")
+			(uuid "8325239a-1661-4122-b6e2-395690bfd253")
+		)
+		(pad "1" smd custom
+			(at 5.85 0)
+			(size 2 2)
+			(layers "F.Cu" "F.Mask")
+			(net "/EOL_A")
+			(options
+				(clearance outline)
+				(anchor circle)
+			)
+			(primitives
+				(gr_circle
+					(center -5.85 0)
+					(end 0 0)
+					(width 2.3)
+					(fill no)
+				)
+			)
+			(uuid "7573f42d-97a0-47a2-9034-c3983db1db5d")
+		)
+		(pad "2" smd custom
+			(at 5.85 0)
+			(size 2 2)
+			(layers "B.Cu" "B.Mask")
+			(net "/LOOP_A")
+			(options
+				(clearance outline)
+				(anchor circle)
+			)
+			(primitives
+				(gr_circle
+					(center -5.85 0)
+					(end 0 0)
+					(width 2.3)
+					(fill no)
+				)
+			)
+			(uuid "3117bb6a-f033-4466-b42a-23d373e2c4f1")
+		)
+		(embedded_fonts no)
+	)
+	(gr_line
+		(start 131 82.5)
+		(end 166 82.5)
+		(stroke
+			(width 0.05)
+			(type default)
+		)
+		(layer "Edge.Cuts")
+		(uuid "94ca4132-8199-4bd4-9ccb-80ccf4c0db3f")
+	)
+	(gr_line
+		(start 131 117.5)
+		(end 131 82.5)
+		(stroke
+			(width 0.05)
+			(type default)
+		)
+		(layer "Edge.Cuts")
+		(uuid "42138dd9-e6cf-46a6-bc37-1448179dcba7")
+	)
+	(gr_line
+		(start 166 82.5)
+		(end 166 117.5)
+		(stroke
+			(width 0.05)
+			(type default)
+		)
+		(layer "Edge.Cuts")
+		(uuid "607b4796-b56e-4925-8ed6-b49da1487e64")
+	)
+	(gr_line
+		(start 166 117.5)
+		(end 131 117.5)
+		(stroke
+			(width 0.05)
+			(type default)
+		)
+		(layer "Edge.Cuts")
+		(uuid "9c1dcd10-a4dc-4533-838c-45af5022b354")
+	)
+	(gr_text "J1-2"
+		(at 139.7 98.3 0)
+		(layer "F.SilkS")
+		(uuid "d0ded6f4-4eca-4416-a897-ee7b6c775216")
+		(effects
+			(font
+				(size 0.9 0.9)
+				(thickness 0.15)
+			)
+		)
+	)
+	(gr_text "CABLE"
+		(at 148.5 84 0)
+		(layer "F.SilkS")
+		(uuid "44de513e-3974-4f99-af47-fcb2d2043769")
+		(effects
+			(font
+				(size 0.9 0.9)
+				(thickness 0.15)
+			)
+		)
+	)
+	(gr_text "RINGS"
+		(at 148.5 85.5 0)
+		(layer "F.SilkS")
+		(uuid "d5a03295-9ddc-4e53-8074-a862a9fe1538")
+		(effects
+			(font
+				(size 0.9 0.9)
+				(thickness 0.15)
+			)
+		)
+	)
+	(gr_text "300k"
+		(at 148.5 102.5 0)
+		(layer "F.SilkS")
+		(uuid "5b3dd711-e1fd-4fad-a8fa-cacc80ab102c")
+		(effects
+			(font
+				(size 0.9 0.9)
+				(thickness 0.15)
+			)
+		)
+	)
+	(gr_text "NUT EACH"
+		(at 148.5 104.9 0)
+		(layer "F.SilkS")
+		(uuid "49f31eab-645e-4283-9783-1b25e4d23b3c")
+		(effects
+			(font
+				(size 0.9 0.9)
+				(thickness 0.15)
+			)
+		)
+	)
+	(gr_text "SIDE"
+		(at 148.5 106.3 0)
+		(layer "F.SilkS")
+		(uuid "ef9ed32d-771d-41ac-9669-ac4c39a7ba88")
+		(effects
+			(font
+				(size 0.9 0.9)
+				(thickness 0.15)
+			)
+		)
+	)
+	(gr_text "WASHER"
+		(at 148.5 114.5 0)
+		(layer "F.SilkS")
+		(uuid "9f970b2b-6484-4881-8b4b-7226c27bdfbc")
+		(effects
+			(font
+				(size 0.9 0.9)
+				(thickness 0.15)
+			)
+		)
+	)
+	(gr_text "14 MAX"
+		(at 148.5 116 0)
+		(layer "F.SilkS")
+		(uuid "b731b2d2-db6b-4076-be52-0c0b3c64c525")
+		(effects
+			(font
+				(size 0.9 0.9)
+				(thickness 0.15)
+			)
+		)
+	)
+	(gr_text "J1-1"
+		(at 161.1 98.3 0)
+		(layer "F.SilkS")
+		(uuid "6565e4e7-af11-441a-857f-ff49247fa0de")
+		(effects
+			(font
+				(size 0.9 0.9)
+				(thickness 0.15)
+			)
+		)
+	)
+	(gr_text "LEAK"
+		(at 148.5 113 0)
+		(layer "B.SilkS")
+		(uuid "4d5eae26-656d-4b1b-a805-f0deb98ad211")
+		(effects
+			(font
+				(size 0.9 0.9)
+				(thickness 0.15)
+			)
+			(justify mirror)
+		)
+	)
+	(gr_text "PROBE"
+		(at 148.5 114.5 0)
+		(layer "B.SilkS")
+		(uuid "acdd289c-d44d-442e-a86f-54ee75ac952c")
+		(effects
+			(font
+				(size 0.9 0.9)
+				(thickness 0.15)
+			)
+			(justify mirror)
+		)
+	)
+	(gr_text "REV 1"
+		(at 148.5 116 0)
+		(layer "B.SilkS")
+		(uuid "a3e0eeab-178b-4d8e-9c8d-27573a10f719")
+		(effects
+			(font
+				(size 0.9 0.9)
+				(thickness 0.15)
+			)
+			(justify mirror)
+		)
+	)
+	(segment
+		(start 142.636574 94.136574)
+		(end 154.363425 105.863425)
+		(width 0.5)
+		(layer "B.Cu")
+		(net "/LOOP_A")
+		(uuid "27888778-4cc2-4199-b5fa-ac627c54ab97")
+	)
+	(segment
+		(start 152.5 96)
+		(end 142.636574 105.863425)
+		(width 0.5)
+		(layer "F.Cu")
+		(net "/LOOP_B")
+		(uuid "3a233474-eccb-43cc-a8ab-c8b37db4f347")
+	)
+	(via
+		(at 152.5 96)
+		(size 0.8)
+		(drill 0.4)
+		(layers "F.Cu" "B.Cu")
+		(net "/LOOP_B")
+		(uuid "dfff2665-107d-413a-9ee3-751ea99151c2")
+	)
+	(segment
+		(start 154.363425 94.136574)
+		(end 152.5 96)
+		(width 0.5)
+		(layer "B.Cu")
+		(net "/LOOP_B")
+		(uuid "d1a4e7f8-cdd6-440b-8234-f0b05decedde")
+	)
+	(segment
+		(start 152.31 100)
+		(end 155.420996 105.025842)
+		(width 0.5)
+		(layer "F.Cu")
+		(net "/EOL_A")
+		(uuid "bb90ce39-d497-48fc-9b87-40c6b6988f85")
+	)
+	(segment
+		(start 144.69 100)
+		(end 141.579003 105.025842)
+		(width 0.5)
+		(layer "B.Cu")
+		(net "/EOL_B")
+		(uuid "69e2c01d-7468-42c1-bd5f-869819c0276a")
+	)
+	(embedded_fonts no)
+)

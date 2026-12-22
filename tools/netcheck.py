@@ -2,6 +2,7 @@
 
 Run: kicad-cli sch export netlist -o net.net leak_detector.kicad_sch
      python -I netcheck.py net.net        -> exit 0 only if every net matches exactly
+For the probe board (kicad/probe/leak_probe.kicad_sch): python -I netcheck.py net.net --probe
 """
 import re, sys
 sys.stdout.reconfigure(encoding="utf-8")
@@ -13,9 +14,6 @@ for blk in re.split(r"\n\t\t\(net\n", t.split("(nets", 1)[1])[1:]:
     nets[name.lstrip("/")] = sorted(f"{r}.{p}" for r, p in nodes)
 
 # Two-pin passives: which pin lands where depends on rotation, so R/C pins compare as R1.x.
-# E1, E2 (M8 bolt electrodes) and R5 (end-of-line) sit at the probe, not on the PCB: since the owner's
-# 2026-12-21 17:24 save they are "Exclude from board", and kicad-cli leaves them out of the netlist, so
-# this check cannot see R5 across the probe any more - that is the README's job and a bench test's.
 # J1 pins as on the PCB (owner, 2026-12-21): pin 1 = PROBE_B (sense side), pin 2 = PROBE_A (drive side).
 INTENT = {
     "PROBE_A": ["J1.2", "R1.x"],
@@ -26,6 +24,21 @@ INTENT = {
     "GND": ["C1.x", "LED1.1", "R3.x", "U1.13"],     # LED1 pin 1 = cathode: polarity is checked
 }
 UNNAMED = [["LED1.2", "R4.x"]]                    # R4 -> LED anode
+# The probe board is a PCB of its own (2026-12-21). On the node sheet its parts are off-board, so KiCad leaves
+# them out of that netlist: only --probe checks them.
+# E pin 1 = top pad, pin 2 = bottom pad. The two must stay on DIFFERENT nets: only the bolt joins them, which
+# is what makes a loose nut read FAULT. The cable (ring terminals on E1 and E2) joins PROBE_A to CABLE_A
+# and PROBE_B to CABLE_B.
+if "--probe" in sys.argv:
+    UNNAMED = []
+    INTENT = {
+        "CABLE_A": ["E1.1"],
+        "LOOP_A": ["E1.2", "E3.2"],
+        "EOL_A": ["E3.1", "R5.x"],
+        "EOL_B": ["E4.2", "R5.x"],
+        "LOOP_B": ["E2.2", "E4.1"],
+        "CABLE_B": ["E2.1"],
+    }
 norm = lambda L: sorted(re.sub(r"^((?:R|C)\d+)\.\d", r"\1.x", s) for s in L)
 bad = 0
 for n, want in INTENT.items():
