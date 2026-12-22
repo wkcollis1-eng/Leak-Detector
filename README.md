@@ -118,6 +118,8 @@ The furnace has its own condensate pump, separate from the Si-1801 (owner, 2026-
 - **Make and model:** DiversiTech CP-22, dated 03/2021, with "13236" printed below the date [S: label photo, 2026-12-22].
 - **Ratings:** 120 VAC, 60 Hz, 1.9 A, 22 ft shutoff head, thermally protected [S: same].
 - **Overflow switch:** on two quick-connect tabs, Com and Run, rated 24 V, 1 A max [S: same]. It is normally closed and opens on high water [S: DiversiTech CP-22 manual, p.8]. Nothing was connected to the tabs in the photo.
+- **Meter readings (owner, 2026-12-22, pump unplugged):** Com to Run 1.8 Ω, so the switch is closed at rest and does not need power for that. Either tab to hot or neutral: open. Either tab to ground: 9.9 kΩ, so something inside the pump ties the tabs to ground [M]. The tank level was not noted.
+- **Before connecting it to a node:** with the pump plugged in, measure AC and DC volts from each tab to ground, with the pump idle, running and in alarm. Then check that Com to Run opens at high water. Neither is done yet.
 - **Status:** nothing in this project watches this pump. The floor probe beside the Si-1801 sees an overflow here only if the water runs that way. A separate node for it is possible (owner, 2026-12-22), not decided.
 
 ## Firmware (0.1-draft, 2026-12-21, unflashed)
