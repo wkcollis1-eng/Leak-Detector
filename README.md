@@ -46,6 +46,7 @@ bell. **Nothing stops the water automatically yet:** the E080 plug-off below is 
 | `firmware/leak-basement-node.yaml`, `leak-washer-node.yaml`, `leak-kitchen-node.yaml` | one small file per node: names and its own API key |
 | `firmware/leak_logic.h` | the wet / dry / fault decision |
 | `firmware/test/test_leak_logic.cpp` | runs `leak_logic.h` on the PC; exit 0 only if every check passes |
+| `home-assistant/leak_detector.yaml` | the Home Assistant package: helper and alert automations. DRAFT, not deployed |
 | `tools/netcheck.py` | checks an exported netlist against the intended nets: the node board, or the probe board with `--probe`; exit 0 only on an exact match |
 
 ## The PCB (owner's layout, 2026-12-22)
@@ -70,7 +71,7 @@ bell. **Nothing stops the water automatically yet:** the E080 plug-off below is 
 - **The supply (owner, 2026-12-22): a 2-prong USB-C block in a GFCI duplex receptacle.** With no earth pin, node GND reaches earth only through the block's internal Y capacitor, about 1.2 to 5.6 MΩ at 60 Hz [D: 1/(2π·60·C) for C = 2.2 nF to 470 pF; C is [I], typical, not read off this block]. In the model, 200 kΩ of water then reads 1.82 to 2.29 V, against 0.51 to 0.95 V with node GND hard-earthed [I: `leakmodel.py`, Y capacitor treated as a resistance]. That coupling is AC, so if it shows at all it shows as hum on Probe Rest Voltage: see the next point.
 - **Enough hum would report a leak as a fault [I: time-domain model, 2026-12-22, not measured].** The ADC cannot read below 0 V, so averaging over a mains cycle does not cancel hum. It leaves about 0.042 V of Probe Rest Voltage per µA of 60 Hz leakage through the probe [D: 0.45 × 1 µA × 100 kΩ, times 0.94 for C1]. Above about 12 µA that passes the 0.5 V stray limit [D], and the firmware tests for stray voltage before WET. A new leak then turns on Probe Fault ("Stray voltage") and never Leak. It does not read dry, so the bell for Probe Fault matters as much as the one for Leak. Falsified if Probe Rest Voltage stays near 0 V on the real USB block with a wet probe. If it does not, try holding GPIO5 low during the rest reading before changing the board.
 - **Not while tethered to a PC:** a desktop PC on the USB port earths node GND. Do the wet tests on the 2-prong block, not during the first USB flash or a USB log session.
-- **One GFCI for the node and the pump (owner, 2026-12-22: same duplex).** A trip stops the pump and darkens the node together, so the floor probe cannot report the overflow that follows. The node going `unavailable` is then the pump-power alarm: it fires after 5 min, while the tank is still filling, which can be before any water reaches the floor [I: the fill time from the E080 and Navien inflow is not measured]. Kept on purpose: on a separate circuit the node would see the floor go wet only after the overflow, with no earlier warning. Most pump failures (a clogged line, a stuck float, a seized motor) do not trip the GFCI and leave the node running [I]. The `unavailable` alert is not written yet, and without it a trip is silent.
+- **One GFCI for the node and the pump (owner, 2026-12-22: same duplex).** A trip stops the pump and darkens the node together, so the floor probe cannot report the overflow that follows. The node going `unavailable` is then the pump-power alarm: it fires after 5 min, while the tank is still filling, which can be before any water reaches the floor [I: the fill time from the E080 and Navien inflow is not measured]. Kept on purpose: on a separate circuit the node would see the floor go wet only after the overflow, with no earlier warning. Most pump failures (a clogged line, a stuck float, a seized motor) do not trip the GFCI and leave the node running [I]. The offline alert is drafted but not deployed (`home-assistant/leak_detector.yaml`); until it is, a trip is silent.
 
 ## The probe board (its own PCB, 2026-12-21)
 
@@ -149,7 +150,7 @@ Three nodes are planned (owner, 2026-12-21): basement, washing machine, under th
 
 To install a node: copy its file, `leak-node-common.yaml` and `leak_logic.h` into the ESPHome config folder, and add its key (`api_key_leak_basement_node`, `api_key_leak_washer_node` or `api_key_leak_kitchen_node`) to `secrets.yaml`. The first flash is over USB. Later updates over Wi-Fi are encrypted with that same key, so these nodes do not use `ota_password`. There is no fallback access point (owner, 2026-12-22): before changing the Wi-Fi name or password, update the nodes over Wi-Fi first. A node left behind needs a USB cable.
 
-Not written yet, all on the Home Assistant side: the bell for Leak and Probe Fault, the alert after 5 min `unavailable`, the stale-sample alert, the optional E080 plug-off interlock, and a recorder exclusion for each Node Uptime (as for the basement TH node; keep free heap and loop time, they show slow drift).
+Home Assistant side: `home-assistant/leak_detector.yaml` is a DRAFT (2026-12-22) with the bells for Leak and Probe Fault, the 5 min offline alert, and the stopped-sampling restart and alert. Its entity ids are guesses until the node is adopted; the steps to finalize it, with the recorder exclusion for Node Uptime, are in its header (keep free heap and loop time, they show slow drift). Not written: the optional E080 plug-off interlock.
 
 ## Parts (re-picked 2026-12-21 from the owner's DigiKey purchase history; counts not confirmed)
 
@@ -233,7 +234,7 @@ Run on the breadboard before ordering the PCB, and again on the installed unit.
 | cable cut or unplugged | FAULT |
 | each bolt's top nut loosened until it loses contact (each of the four) | FAULT |
 | USB power pulled | HA alert after 5 min `unavailable` |
-| sampling stopped, Wi-Fi still up | stale-reading alert (the counter is Probe Samples; the HA alert is not written) |
+| sampling stopped, Wi-Fi still up | stale-reading alert (the counter is Probe Samples; HA restarts the node first and alerts only if that fails; drafted, not deployed) |
 | HA restarted while wet | alarm still raised |
 | dry floor | silence |
 | the wet test again, powered from a different USB supply (2-prong vs 3-prong) or with any other cable attached | the same Probe Voltage; a drop means node GND has a path to earth (see Grounding) |
@@ -243,7 +244,7 @@ After installation, repeat the water test on a schedule.
 
 ## Open
 
-- **The `unavailable` alert, worded as "pump may have lost power":** the node and the Si-1801 share one GFCI duplex (owner, 2026-12-22), so this alert is the only one that fires on a GFCI trip. Write it once the node is adopted and its entity ids exist. See Grounding.
+- **The `unavailable` alert, worded as "pump may have lost power":** the node and the Si-1801 share one GFCI duplex (owner, 2026-12-22), so this alert is the only one that fires on a GFCI trip. Drafted 2026-12-22 in `home-assistant/leak_detector.yaml`; deploy it once the node is adopted and its entity ids are confirmed. See Grounding.
 - **Gerbers:** `kicad/leak_detector-GERBERS.zip` and the `.gbr` files in `kicad/` were plotted 2026-12-22 15:46, and the probe board's set in `kicad/probe/` at 15:43. All of them are untracked, so they exist only on the owner's PC. All 9 layers and the drill file in each zip match the current boards [M: pcb-eval gerbgeom against a fresh export, 2026-12-22]. If either board changes before the order (see J1 holes below), plot that board again and rebuild its zip.
 - **Firmware thresholds:** 1.1 V and 0.4 V are starting values. Set the real ones from the teaspoon tests and the dry log.
 - **J1 holes:** GCT asks for 1.3 ±0.05 mm [S: TBC05 drawing rev A4, p.1] and the board has 1.2 mm [M]. The pin is 0.985 mm across its diagonal [D: 0.9 × 0.4 mm], so it probably goes in, but open the holes to 1.3 mm before ordering. The 2.1 mm pads have room.

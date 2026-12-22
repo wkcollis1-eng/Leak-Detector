@@ -1,0 +1,268 @@
+# packages/leak_detector.yaml
+# =============================================================================
+# LEAK DETECTOR - bells for the basement leak node (Leak-Detector Rev 1)
+# =============================================================================
+# DRAFT 2026-12-22, NOT DEPLOYED. The node is not flashed, so every
+# basement_leak_node_* id below is [I]: worked out from the firmware names and
+# from how the Basement TH and Bedroom CO2 nodes came out in this HA. Do not copy
+# this file to H:/packages until step 1 is done.
+#
+# THE UNATTENDED MOMENT: the condensate pump fails, or its GFCI trips, with nobody
+# home. "Working" means the bell is still there when somebody looks, even if the
+# floor has dried or HA has restarted since. Bell only, no phone push (Bill,
+# 2026-12-21). NOTHING HERE STOPS THE WATER.
+#
+#   condition                            seen by                            rings
+#   water on the floor                   Leak on                            at once
+#   cable, nut, ADC, stray voltage       Probe Fault on                     at once
+#   GFCI trip, dead node, lost Wi-Fi     Node Status not on for 5 min       at 5 min
+#   online but no longer sampling        Probe Samples stuck for 5 min      only if a
+#                                                      node restart does not cure it
+#
+# WHY EACH AUTOMATION ALSO RUNS AT HA START
+#   Bells are held in memory, so a restart wipes them, and a state trigger never
+#   sees a condition that was already there when HA came up [HA 2026.12.3:
+#   persistent_notification has no store; triggers/state.py acts on changes].
+#   6 min = the 5 min tests below plus time for the node to reconnect.
+#
+# TO FINALIZE, once the node is flashed and adopted
+#   1. Compare these 9 ids with the entity registry and fix any that differ:
+#        binary_sensor.basement_leak_node_leak
+#        binary_sensor.basement_leak_node_probe_fault
+#        binary_sensor.basement_leak_node_node_status
+#        sensor.basement_leak_node_probe_state
+#        sensor.basement_leak_node_probe_voltage
+#        sensor.basement_leak_node_probe_rest_voltage
+#        sensor.basement_leak_node_probe_samples
+#        sensor.basement_leak_node_node_uptime      (must be in seconds)
+#        button.basement_leak_node_node_restart
+#   2. Copy to H:/packages/ and replace this DRAFT block with the date and [M].
+#   3. configuration.yaml, recorder: exclude: entities: (needs an HA restart)
+#        - sensor.basement_leak_node_node_uptime
+#   4. entity_notes.yaml, then gen_reference.py:
+#        automation.basement_leak_node_alarm:
+#          group: LEAK DETECTOR (packages/leak_detector.yaml)
+#          note: bells basement_leak, _probe_fault, _node_offline (5 min); re-posted after an HA start
+#        automation.basement_leak_node_stalled:
+#          group: LEAK DETECTOR (packages/leak_detector.yaml)
+#          note: Probe Samples stuck 5 min -> node restart; bell only if that fails or does not last a day
+#        input_boolean.basement_leak_latched:
+#          group: LEAK DETECTOR (packages/leak_detector.yaml)
+#          note: set by a leak, cleared by hand; brings the leak bell back after an HA restart
+#   5. Definition of Done, then the README's fault tests on the real node.
+#
+# The washer and kitchen nodes are not here: the wording below is about the pump.
+# =============================================================================
+
+input_boolean:
+  # Set when the probe reads wet, cleared only by hand. No `initial:` on purpose:
+  # with one, an HA restart would reset it and lose the leak it is there to remember.
+  basement_leak_latched:
+    name: "Basement Leak Latched"
+    icon: mdi:water-alert
+
+automation:
+  - id: basement_leak_node_alarm
+    alias: "Basement Leak Node Alarm"
+    description: "Bell for water on the floor, for a probe fault, and for the node being off HA for 5 min (it shares the condensate pump's GFCI). Repeats whatever still applies 6 min after an HA start."
+    # parallel: a leak must not wait behind the 6 min start delay.
+    mode: parallel
+    max: 10
+    triggers:
+      # No `for:` on these two. The node already needs 3 of its last 5 samples.
+      - trigger: state
+        entity_id: binary_sensor.basement_leak_node_leak
+        to: "on"
+        id: leak
+      - trigger: state
+        entity_id: binary_sensor.basement_leak_node_probe_fault
+        to: "on"
+        id: fault
+      # ESPHome's status sensor reads "off", not "unavailable", when the node drops
+      # [HA 2026.12.3 esphome/binary_sensor.py]. The other two cover an integration
+      # that is not loaded. 5 min rides out an OTA reboot.
+      - trigger: state
+        entity_id: binary_sensor.basement_leak_node_node_status
+        to:
+          - "off"
+          - "unavailable"
+          - "unknown"
+        for:
+          minutes: 5
+        id: offline
+      - trigger: homeassistant
+        event: start
+        id: start
+    actions:
+      - if:
+          - condition: trigger
+            id: start
+        then:
+          - delay:
+              minutes: 6
+
+      # --- Water on the floor -------------------------------------------------
+      - if:
+          - condition: trigger
+            id:
+              - leak
+              - start
+          - condition: template
+            value_template: >-
+              {{ is_state('binary_sensor.basement_leak_node_leak', 'on')
+                 or is_state('input_boolean.basement_leak_latched', 'on') }}
+        then:
+          - action: persistent_notification.create
+            data:
+              notification_id: basement_leak
+              title: "💧 Basement: water at the condensate pump"
+              message: >-
+                {% if is_state('binary_sensor.basement_leak_node_leak', 'on') -%}
+                The floor probe has read wet since at least
+                {{ as_local(states.binary_sensor.basement_leak_node_leak.last_changed).strftime('%a %H:%M') }}.
+                {%- else -%}
+                The floor probe read wet earlier. It now reads
+                "{{ states('sensor.basement_leak_node_probe_state') }}". The history of
+                binary_sensor.basement_leak_node_leak shows when.
+                {%- endif %}
+                The dehumidifier and the Navien both drain into this pump, and nothing
+                stops them automatically. Check that the pump is running, and keep the
+                dehumidifier off until it is.
+                Once it is fixed and dry, turn off input_boolean.basement_leak_latched.
+                Until then this notice comes back after every HA restart.
+          # After the bell, so that a problem with the helper cannot cost the bell.
+          - action: input_boolean.turn_on
+            target:
+              entity_id: input_boolean.basement_leak_latched
+
+      # --- Probe cannot be trusted --------------------------------------------
+      - if:
+          - condition: trigger
+            id:
+              - fault
+              - start
+          - condition: state
+            entity_id: binary_sensor.basement_leak_node_probe_fault
+            state: "on"
+        then:
+          - action: persistent_notification.create
+            data:
+              notification_id: basement_leak_probe_fault
+              title: "⚠️ Basement leak probe fault: {{ states('sensor.basement_leak_node_probe_state') }}"
+              # "Look at the floor first": mains hum can turn a real leak into
+              # "Stray voltage" and never into Leak (Leak-Detector README, Grounding).
+              message: >-
+                Look at the floor by the condensate pump first: this can be a real leak,
+                above all if the title says "Stray voltage" or starts with "Wet".
+                If it is dry, check the probe cable and the nuts on the four bolts. A new
+                leak may not be reported until this clears.
+                Probe {{ states('sensor.basement_leak_node_probe_voltage') }} V driven,
+                {{ states('sensor.basement_leak_node_probe_rest_voltage') }} V at rest.
+                A dry probe should read about 0.8 V driven and 0 V at rest.
+
+      # --- Node gone: the only alarm for a GFCI trip --------------------------
+      - if:
+          - condition: trigger
+            id:
+              - offline
+              - start
+          # 290, not 300: slack for timer rounding. A missing entity counts as offline.
+          - condition: template
+            value_template: >-
+              {% set s = states.binary_sensor.basement_leak_node_node_status %}
+              {{ s is none or (s.state != 'on'
+                 and (now() - s.last_changed).total_seconds() >= 290) }}
+        then:
+          - action: persistent_notification.create
+            data:
+              notification_id: basement_leak_node_offline
+              title: "⚠️ Basement leak node offline: check the condensate pump's power"
+              message: >-
+                {% set s = states.binary_sensor.basement_leak_node_node_status -%}
+                {% if s is none -%}
+                binary_sensor.basement_leak_node_node_status does not exist in HA.
+                {%- else -%}
+                The leak node has been off HA since at least
+                {{ as_local(s.last_changed).strftime('%a %H:%M') }}.
+                {%- endif %}
+                It shares one GFCI outlet with the condensate pump, so the pump may have
+                no power while the dehumidifier and the Navien keep draining into it.
+                Check that GFCI first.
+                {% if is_state('binary_sensor.basement_th_node_node_status', 'on') -%}
+                The Basement TH node is online, so Wi-Fi is probably not the cause.
+                {%- else -%}
+                The Basement TH node is offline too, which points to Wi-Fi or a wider
+                power cut.
+                {%- endif %}
+                No leak can be reported until the leak node is back.
+
+  # ---------------------------------------------------------------------------
+  # Node online, sampling stopped: Leak and Probe Fault are then frozen at their
+  # last values and look healthy. Probe Samples goes up every minute, so 5 min
+  # without a change is 5 missed updates.
+  # Restart first, bell only if that did not work (Bill's rule: failures only).
+  # A restart inside the last 24 h also rings, or a node that stalls again after
+  # every restart would be restarted for ever in silence. 24 h is a choice, not a
+  # measurement; after a recent power cut it can ring for a stall that was cured.
+  # ---------------------------------------------------------------------------
+  - id: basement_leak_node_stalled
+    alias: "Basement Leak Node Stalled"
+    description: "Probe Samples stuck for 5 min with the node online: restarts the node. Bell only if sampling does not resume within 4 min, or the node had been up for less than 24 h."
+    mode: single
+    max_exceeded: silent
+    triggers:
+      - trigger: state
+        entity_id: sensor.basement_leak_node_probe_samples
+        not_to:
+          - "unavailable"
+          - "unknown"
+        for:
+          minutes: 5
+      - trigger: homeassistant
+        event: start
+        id: start
+    actions:
+      - if:
+          - condition: trigger
+            id: start
+        then:
+          - delay:
+              minutes: 6
+      - condition: template
+        value_template: >-
+          {% set s = states.sensor.basement_leak_node_probe_samples %}
+          {{ is_state('binary_sensor.basement_leak_node_node_status', 'on')
+             and s is not none and s.state not in ['unavailable', 'unknown']
+             and (now() - s.last_changed).total_seconds() >= 290 }}
+      - variables:
+          stalled_at: "{{ states('sensor.basement_leak_node_probe_samples') | float(0) }}"
+          stalled_since: "{{ as_local(states.sensor.basement_leak_node_probe_samples.last_changed).strftime('%a %H:%M') }}"
+          up_seconds: "{{ states('sensor.basement_leak_node_node_uptime') | float(0) }}"
+      - action: button.press
+        target:
+          entity_id: button.basement_leak_node_node_restart
+        continue_on_error: true
+      # The count restarts at 0 on boot, so 0 is not proof of sampling.
+      - wait_template: >-
+          {% set n = states('sensor.basement_leak_node_probe_samples') | float(0) %}
+          {{ n > 0 and n != stalled_at }}
+        timeout:
+          minutes: 4
+        continue_on_timeout: true
+      - if:
+          - condition: template
+            value_template: "{{ not wait.completed or up_seconds < 86400 }}"
+        then:
+          - action: persistent_notification.create
+            data:
+              notification_id: basement_leak_node_stalled
+              title: "⚠️ Basement leak node keeps losing its probe readings"
+              message: >-
+                The node was online but took no probe readings from {{ stalled_since }}.
+                {% if wait.completed -%}
+                A restart got it going again, but it had been up for only
+                {{ (up_seconds / 3600) | round(1) }} h, so expect it to stop again.
+                {%- else -%}
+                A restart from HA did not cure it, so no leak can be reported.
+                Unplug the node for 10 s.
+                {%- endif %}
