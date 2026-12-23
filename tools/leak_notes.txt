@@ -22,11 +22,12 @@ the earth pin.
 
 SENSING (firmware): drive PROBE_DRIVE high ~20 ms every 10 s, read the ADC,
 release. Duty ~0.2 % [D: 20 ms / 10 s] so the anode pin is not eaten by DC
-electrolysis. Between pulses the pin is an input (high-Z).
+electrolysis. The pin is low for the rest reading before each pulse, and an
+input (high-Z) after it.
 HUM: the ADC cannot read below 0 V, so 60 Hz leakage from the USB block does
-not average out: ~0.042 V rest per uA [D]. Above ~12 uA it passes the 0.5 V
-stray limit, and a leak then shows as Probe Fault, not Leak [I: model]. Check
-Probe Rest Voltage on the real block with a wet probe: it must stay near 0 V.
+not average out. Above the 0.3 V stray limit (9 uA at the worst) a leak shows
+as Probe Fault, not Leak [I: model]. Check Probe Rest Voltage on the real
+block with a wet probe: it must stay near 0 V.
 
 Divider, 3.3 V drive, Rs = R1+R2 = 2k, Rpd = R3 = 100k,
 Reol = R5 = 300k (270k to 330k gives 0.89 to 0.76 V dry) [D]:

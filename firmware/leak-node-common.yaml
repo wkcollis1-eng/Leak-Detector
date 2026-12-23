@@ -1,7 +1,7 @@
 # =============================================================================
 # LEAK NODE - COMMON  -  Leak Detector Rev 1 board (XIAO ESP32-C3)
 # -----------------------------------------------------------------------------
-# 0.2-draft (2026-12-22). UNFLASHED: compiled and logic-tested only, no hardware
+# 0.3-draft (2026-12-23). UNFLASHED: compiled and logic-tested only, no hardware
 # has run it. Shared by leak-basement-node.yaml, leak-washer-node.yaml and
 # leak-kitchen-node.yaml, which hold only names, starting thresholds and their
 # own API key. The wet/dry/fault rules are in leak_logic.h (test/ runs them).
@@ -44,12 +44,15 @@
 substitutions:
   node_name: leak-node
   friendly: Leak Node
-  fw_version: "0.2-draft"
+  fw_version: "0.3-draft"
   # [I] until measured on each floor (README, "Thresholds"). These only seed a new
   # node: after that the two number entities hold the values, in flash.
   wet_threshold_init: "1.1"
   open_threshold_init: "0.4"
-  stray_limit: "0.5"      # [I] V with the drive off; "Probe Rest Voltage" shows the real level
+  # [I] V with the drive pin held low; "Probe Rest Voltage" shows the real level. Do not
+  # raise it to quiet a fault: above about 0.31 V, hum can make a dry floor read WET
+  # (README, Grounding). test/ reads this line and fails if it is too high.
+  stray_limit: "0.3"
 
 esphome:
   name: ${node_name}
@@ -111,7 +114,7 @@ globals:
 output:
   - platform: gpio
     id: probe_drive
-    pin: GPIO5           # D3. Low from setup until the first sample, then high-Z between pulses
+    pin: GPIO5           # D3. Low from setup and in each rest reading, high in the pulse, then high-Z
   - platform: gpio
     id: status_led_out
     pin:
@@ -264,15 +267,18 @@ button:
 
 interval:
   # One sample. Both halves average over one 60 Hz cycle (16.7 ms), so mains hum
-  # picked up by the cable cancels in the driven half. It does not cancel in the rest
-  # half: the ADC cannot read below 0 V, so hum there shows as a small positive voltage
-  # (README, Grounding). The delay splits the sample in two so that
+  # picked up by the cable cancels in the driven half, unless it is strong enough to pull
+  # the pin below 0 V. It does not cancel in the rest half: the ADC cannot read below
+  # 0 V, so hum there shows as a small positive voltage (README, Grounding). The delay splits the sample in two so that
   # neither half blocks the main loop for ESPHome's 50 ms warning limit.
   - interval: 10s
     then:
       - lambda: |-
-          // Rest reading: drive released, so R3 should hold the sense pin at 0 V.
-          gpio_set_direction(GPIO_NUM_5, GPIO_MODE_INPUT);
+          // Rest reading: drive held low, so the sense pin should sit at 0 V.
+          // Low, not released (2026-12-23): a released pin sends all the hum current through
+          // R3, so the rest reading overstated the hum in the driven half and could hide a leak.
+          gpio_set_level(GPIO_NUM_5, 0);
+          gpio_set_direction(GPIO_NUM_5, GPIO_MODE_OUTPUT);
           float sum = 0;
           int n = 0;
           const uint32_t t0 = micros();

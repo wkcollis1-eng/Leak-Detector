@@ -45,7 +45,7 @@ class PulseMean {
 };
 
 // One sample -> one reading.
-//   rest_v  : sense voltage with the drive pin released (should be ~0 V: R3 pulls it down)
+//   rest_v  : sense voltage with the drive pin held low (should be ~0 V)
 //   drive_v : sense voltage with the drive pin at 3.3 V
 // Anything that cannot be trusted is a fault reading, never DRY.
 inline Reading classify(float rest_v, float drive_v, float wet_v, float open_v, float stray_v) {

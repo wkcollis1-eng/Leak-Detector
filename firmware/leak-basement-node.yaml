@@ -1,5 +1,5 @@
 # =============================================================================
-# BASEMENT LEAK NODE  -  floor beside the shared condensate pump
+# BASEMENT LEAK NODE  -  concrete floor beside the shared condensate pump
 # -----------------------------------------------------------------------------
 # Only names and this node's own API key live here. All behaviour is in
 # leak-node-common.yaml, shared by the three leak nodes.

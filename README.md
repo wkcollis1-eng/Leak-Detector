@@ -31,6 +31,19 @@ bell. **Nothing stops the water automatically yet:** the E080 plug-off below is 
 
 **Known limit:** nothing here stops the Navien, which drains to the same pump. If the pump fails while the house is empty, Navien condensate can overflow, and only the alerts report it.
 
+## The three nodes (owner, 2026-12-23)
+
+| node | the probe sits on | what mains hum does there [I: model, assumed floor resistances] |
+|---|---|---|
+| Basement (`leak-basement-node.yaml`) | the concrete slab, beside the condensate pump | the hard case, because concrete is a path to earth. Reads correctly with a 1 nF USB block and 5 MΩ from each side of the probe to earth. With 2.2 nF, or 1 MΩ per side, a dry floor can still report "Stray voltage" |
+| Kitchen (`leak-kitchen-node.yaml`) | the cabinet floor under the sink | next to nothing: 0.01 V at rest with 200 MΩ or more per side |
+| Washing machine (`leak-washer-node.yaml`) | a tile floor | little: 0.1 V at rest with 20 MΩ per side. "Stray voltage" is possible if one side of the probe has a much better path to earth than the other, for example through damp grout |
+
+- **One board, one probe and one firmware for all three.** The hum change of 2026-12-23 (GPIO5 held low during the rest reading, stray limit 0.3 V) is meant to be enough on all three floors (owner). The model agrees for the cabinet floor and for evenly dry tile. On concrete it depends on the USB block, which has not been measured. Where it is not enough, the node reports a fault: no wet floor read dry in the model. See Grounding.
+- **Each floor needs its own tests:** the teaspoon tests, the 24 h dry log and the thresholds (see How it senses). A result from the concrete does not carry over to tile or a cabinet floor.
+- **Each node needs a supply that leaves node GND floating:** a 2-prong USB block (see Grounding). Which supplies the kitchen and washing machine nodes will use is not recorded yet.
+- **The rest of this page is written for the basement node.** The layers above and the Home Assistant draft cover only that one.
+
 ## Files
 
 | path | what |
@@ -71,7 +84,19 @@ bell. **Nothing stops the water automatically yet:** the E080 plug-off below is 
 - **The firmware cannot see this.** Probe Rest Voltage catches a voltage injected onto the probe, not a resistive leak to earth.
 - **So:** keep node GND floating. Power it from a 2-prong USB supply, or a supply whose USB ground does not connect to its earth pin. Do the wet tests with the real supply and cable.
 - **The supply (owner, 2026-12-22): a 2-prong USB-C block in a GFCI duplex receptacle.** With no earth pin, node GND reaches earth only through the block's internal Y capacitor, about 1.2 to 5.6 MΩ at 60 Hz [D: 1/(2π·60·C) for C = 2.2 nF to 470 pF; C is [I], typical, not read off this block]. In the model, 200 kΩ of water then reads 1.82 to 2.29 V, against 0.51 to 0.95 V with node GND hard-earthed [I: `leakmodel.py`, Y capacitor treated as a resistance]. That coupling is AC, so if it shows at all it shows as hum on Probe Rest Voltage: see the next point.
-- **Enough hum would report a leak as a fault [I: time-domain model, 2026-12-22, not measured].** The ADC cannot read below 0 V, so averaging over a mains cycle does not cancel hum. It leaves about 0.042 V of Probe Rest Voltage per µA of 60 Hz leakage through the probe [D: 0.45 × 1 µA × 100 kΩ, times 0.94 for C1]. Above about 12 µA that passes the 0.5 V stray limit [D], and the firmware tests for stray voltage before WET. A new leak then turns on Probe Fault ("Stray voltage") and never Leak. It does not read dry, so the bell for Probe Fault matters as much as the one for Leak. Falsified if Probe Rest Voltage stays near 0 V on the real USB block with a wet probe. If it does not, try holding GPIO5 low during the rest reading before changing the board.
+- **Enough hum would report a leak as a fault [I: time-domain model, 2026-12-22, extended 2026-12-23, not measured].** The ADC cannot read below 0 V, so averaging over a mains cycle does not cancel hum: it leaves a positive Probe Rest Voltage. The firmware tests for stray voltage before WET, so above the stray limit a new leak turns on Probe Fault ("Stray voltage") and never Leak. It does not read dry, so the bell for Probe Fault matters as much as the one for Leak.
+- **GPIO5 is held low during the rest reading, and the stray limit is 0.3 V (2026-12-23).** Until then the pin was released and the limit was 0.5 V. A released pin sends all the leakage through R3, about 0.042 V per µA. Held low, the pin takes a share, as it does in the driven half, so the rest reading now shows the hum that the driven reading really gets. In the model, with 60 V behind the block's Y capacitor:
+
+  | Y capacitor, each side of the probe to earth | floor | pin released, limit 0.5 V | pin low, limit 0.3 V |
+  |---|---|---|---|
+  | 1 nF, 5 MΩ | dry | 0.67 V, Stray voltage | 0.26 V, Dry |
+  | 1 nF, 5 MΩ | 28 kΩ puddle | 0.68 V, Stray voltage | 0.08 V, Wet |
+  | 1 nF, 1 MΩ | dry | 0.87 V, Stray voltage | 0.35 V, Stray voltage |
+  | 2.2 nF, 1 MΩ | dry | 1.07 V, Stray voltage | 0.72 V, Stray voltage |
+  | 2.2 nF, 1 MΩ | 28 kΩ puddle | 1.07 V, Stray voltage | 0.22 V, Wet |
+
+- **The two changes belong together: do not raise the limit to quiet a fault.** Hum that pulls the pin to 0 V in the driven half gives zero reads. The average drops those as failed ADC reads and comes out too high. In the third row above, the dry floor's driven reading is 1.15 V, over the WET threshold. A 0.5 V limit would have called that a leak. The lowest rest voltage at which a dry floor read WET was 0.31 V, so 0.3 V has little to spare. The logic test reads the limit from the firmware and fails if it is set too high. A dry floor that reads Leak while Probe Dropped Reads climbs would be this effect.
+- **Measure the USB block, no node needed:** power any USB board from it with nothing else attached, put a 100 kΩ resistor across the meter leads, set it to AC volts, and read from USB ground to the receptacle's ground hole. Volts × 10 is the leakage in µA [D: V / 100 kΩ]. Below about 0.9 V (9 µA), no floor in the model reaches the 0.3 V limit. Above that it depends on the floor, and the first thing to try is another USB block. Then confirm on the installed node: Probe Rest Voltage should stay under 0.3 V, wet and dry.
 - **Not while tethered to a PC:** a desktop PC on the USB port earths node GND. Do the wet tests on the 2-prong block, not during the first USB flash or a USB log session.
 - **One GFCI for the node and the pump (owner, 2026-12-22: same duplex).** A trip stops the pump and darkens the node together, so the floor probe cannot report the overflow that follows. The node going `unavailable` is then the pump-power alarm: it fires after 5 min, while the tank is still filling, which can be before any water reaches the floor [I: the fill time from the E080 and Navien inflow is not measured]. Kept on purpose: on a separate circuit the node would see the floor go wet only after the overflow, with no earlier warning. Most pump failures (a clogged line, a stuck float, a seized motor) do not trip the GFCI and leave the node running [I]. The offline alert is drafted but not deployed (`home-assistant/leak_detector.yaml`); until it is, a trip is silent.
 
@@ -126,16 +151,16 @@ The furnace has its own condensate pump, separate from the Si-1801 (owner, 2026-
 - **Before connecting it to a node:** with the pump plugged in, measure AC and DC volts from each tab to ground, with the pump idle, running and in alarm. Then check that Com to Run opens at high water. Neither is done yet.
 - **Status:** nothing in this project watches this pump. The floor probe beside the Si-1801 sees an overflow here only if the water runs that way. A separate node for it is possible (owner, 2026-12-22), not decided.
 
-## Firmware (0.2-draft, 2026-12-22, unflashed)
+## Firmware (0.3-draft, 2026-12-23, unflashed)
 
-Three nodes are planned (owner, 2026-12-21): basement, washing machine, under the kitchen sink. They share one firmware.
+The three nodes (basement, kitchen, washing machine; see The three nodes) share one firmware.
 
 | entity | meaning |
 |---|---|
 | Leak | on at the third wet sample of the last five, 20 to 30 s after the probe gets wet [D: 10 s samples]; off after five dry samples in a row |
 | Probe Fault | open cable, stray voltage, ADC failure, bad thresholds, or no clear reading for 5 min |
 | Probe State | the same in words, for example "Wet, then open cable" |
-| Probe Voltage, Probe Rest Voltage | the reading with the drive on and off; use these for the teaspoon tests and the dry log |
+| Probe Voltage, Probe Rest Voltage | the reading with the drive pin high and held low; use these for the teaspoon tests and the dry log |
 | Wet Threshold, Open Cable Threshold | set from Home Assistant, kept in the node's flash |
 | Probe Samples | about 6 a minute; if it stops while the node is online, sampling has stopped |
 | Probe Dropped Reads | single ADC reads near 0 V in a pulse that otherwise read normally. Should stay at 0; a rising count is a failing ADC or a contact that comes and goes |
@@ -147,7 +172,7 @@ Three nodes are planned (owner, 2026-12-21): basement, washing machine, under th
 - **A fault does not clear a leak:** a cable that fails while the floor is wet leaves Leak on and turns Probe Fault on too. A fault that comes first can hide one, though: with an open cable or stray voltage, a new leak shows only as Probe Fault. Treat a fault as a possible leak.
 - **After a reboot, Leak is unknown, not off,** until there is a verdict: about 20 s if wet, 40 s if dry [D].
 - **A dead ADC may be labelled "Open cable":** ESPHome returns 0 V for a failed read, and an open cable reads 0 V as well. Either way it is a fault.
-- **Stray-voltage limit 0.5 V is [I]:** watch Probe Rest Voltage on the installed cable, wet as well as dry (see Grounding).
+- **Stray-voltage limit 0.3 V is [I]:** watch Probe Rest Voltage on the installed cable, wet as well as dry, and do not raise the limit (see Grounding).
 - **LED:** driven with `drive_strength: 40mA`; see R4 above. The double blink starts at once when Wi-Fi drops or Home Assistant shuts down, and within 150 s when Home Assistant loses power [D: 60 s API keepalive + 90 s grace, ESPHome 2026.12.2]. It is normal while the node boots. An open `esphome logs` session counts as Home Assistant.
 
 To install a node: copy its file, `leak-node-common.yaml` and `leak_logic.h` into the ESPHome config folder, and add its key (`api_key_leak_basement_node`, `api_key_leak_washer_node` or `api_key_leak_kitchen_node`) to `secrets.yaml`. The first flash is over USB. Later updates over Wi-Fi are encrypted with that same key, so these nodes do not use `ota_password`. There is no fallback access point (owner, 2026-12-22): before changing the Wi-Fi name or password, update the nodes over Wi-Fi first. A node left behind needs a USB cable.
@@ -224,6 +249,14 @@ History: R4 was 100 Ω in 7094e9d and 1k in 9da1be0 (both for a piezo buzzer, si
 
 - These are build sizes. Free heap, loop time and power need the real board.
 
+**Re-checked 2026-12-23, firmware 0.3-draft, GPIO5 low during the rest reading (ESPHome 2026.12.2, the add-on's version):**
+
+- **Logic test:** passes, 61 checks and 6561 sequences, now including mains hum from 0 to 3 V peak on a dry and a wet floor. It fails with the stray limit set to 0.5, 0.35 or 0.05 V, and with the stray check removed.
+- **Compile:** all three nodes build (exit 0, fresh `main.cpp.obj` and `firmware.ota.bin`). A copy with a wrong argument type in the new GPIO5 line fails at that line (exit 1).
+- **Size, basement node:** 789,272 bytes of flash and 105,324 of static RAM [M, one build].
+- **Schematic:** only the design notes changed. ERC 0 violations; netcheck 17 nets, 0 mismatches. The PCBs were not touched.
+- **The hum figures are a model.** No USB block, floor or node has been measured.
+
 **Not verified:** the PCB is not built or ordered, and the firmware has compiled but has never run on hardware. The parts are checked against purchase history only, not a count of what is in the drawer.
 
 ## Fault tests (none run yet)
@@ -240,7 +273,7 @@ Run on the breadboard before ordering the PCB, and again on the installed unit.
 | HA restarted while wet | alarm still raised |
 | dry floor | silence |
 | the wet test again, powered from a different USB supply (2-prong vs 3-prong) or with any other cable attached | the same Probe Voltage; a drop means node GND has a path to earth (see Grounding) |
-| the wet test on the real USB block, watching Probe Rest Voltage | near 0 V, and Leak turns on; above 0.5 V the node reports "Stray voltage" and Leak never turns on (see Grounding) |
+| the wet test on the real USB block, watching Probe Rest Voltage | near 0 V, and Leak turns on; above 0.3 V the node reports "Stray voltage" and Leak never turns on (see Grounding) |
 
 After installation, repeat the water test on a schedule.
 

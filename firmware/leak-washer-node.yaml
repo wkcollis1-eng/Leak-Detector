@@ -1,5 +1,5 @@
 # =============================================================================
-# WASHER LEAK NODE  -  floor at the washing machine
+# WASHER LEAK NODE  -  tile floor at the washing machine
 # -----------------------------------------------------------------------------
 # Only names and this node's own API key live here. All behaviour is in
 # leak-node-common.yaml, shared by the three leak nodes.
